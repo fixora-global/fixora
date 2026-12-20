@@ -85,6 +85,15 @@ th{color:#64748b}
 
 <p class="note">FIXORA Admin Panel | Secure Administration Interface</p>
 </main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script> 
+  <script>
+const FIXORA_SUPABASE_URL = "";
+const FIXORA_SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";
+
+const fixoraDB = window.supabase.createClient(
+  FIXORA_SUPABASE_URL,
+  FIXORA_SUPABASE_KEY
+);
+</script>
 </body>
 </html>
