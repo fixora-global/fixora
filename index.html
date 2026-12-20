@@ -1,0 +1,113 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIXORA | Home Services</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f7f8fa;color:#172033}
+header{padding:22px 8%;display:flex;justify-content:space-between;align-items:center;background:#fff}
+.logo{font-size:27px;font-weight:800;letter-spacing:2px;color:#162c46}
+nav a{margin-left:22px;text-decoration:none;color:#26384d;font-size:14px}
+.hero{padding:85px 8%;background:#142b43;color:white}
+.hero h1{font-size:48px;max-width:650px;line-height:1.15}
+.hero p{font-size:17px;color:#d1dce7;margin:20px 0;line-height:1.7}
+.btn{display:inline-block;background:#d6a95c;color:#142b43;padding:15px 25px;border-radius:6px;text-decoration:none;font-weight:bold;border:0;cursor:pointer}
+section{padding:65px 8%}
+h2{font-size:30px;margin-bottom:15px}
+.sub{color:#687487;margin-bottom:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.card{background:white;padding:25px;border-radius:12px;border:1px solid #e5e9ef}
+.card h3{margin:12px 0;color:#172f49}
+.card p{color:#687487;line-height:1.6;font-size:14px}
+.icon{font-size:30px}
+.price{background:#edf1f5}
+form{background:white;padding:25px;border-radius:12px;max-width:600px}
+input,select,textarea{width:100%;padding:13px;margin:10px 0 17px;border:1px solid #d9dee7;border-radius:6px;font-size:15px}
+footer{background:#142b43;color:white;padding:30px 8%;text-align:center}
+@media(max-width:600px){
+.hero h1{font-size:35px}
+nav a{margin-left:9px;font-size:12px}
+header{padding:18px 5%}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">FIXORA.</div>
+<nav>
+<a href="#services">Services</a>
+<a href="#pricing">Pricing</a>
+<a href="#book">Book</a>
+</nav>
+</header>
+
+<div class="hero">
+<h1>Your Home. Fixed Right.</h1>
+<p>Transparent Pricing. Trusted Professionals.<br>
+Quality home services without hidden charges.</p>
+<a class="btn" href="#book">Book a Service</a>
+</div>
+
+<section id="services">
+<h2>What Do You Need Fixed?</h2>
+<p class="sub">Find the right professional for your home.</p>
+<div class="grid">
+<div class="card"><div class="icon">🔧</div><h3>Plumbing</h3><p>Leaks, pipes, taps and water repairs.</p></div>
+<div class="card"><div class="icon">⚡</div><h3>Electrical</h3><p>Wiring, switches and electrical repairs.</p></div>
+<div class="card"><div class="icon">❄️</div><h3>AC Services</h3><p>AC installation, cleaning and maintenance.</p></div>
+<div class="card"><div class="icon">🛠️</div><h3>Appliance Repair</h3><p>Professional appliance repair services.</p></div>
+</div>
+</section>
+
+<section class="price" id="pricing">
+<h2>No Hidden Charges.</h2>
+<p class="sub">Know the price before approving the work.</p>
+<div class="grid">
+<div class="card"><h3>Transparent Quotes</h3><p>See the estimated cost before confirming a service.</p></div>
+<div class="card"><h3>Your Approval</h3><p>No extra work or charges without your approval.</p></div>
+<div class="card"><h3>Clear Breakdown</h3><p>Understand labour and material costs separately.</p></div>
+</div>
+</section>
+
+<section>
+<h2>For Service Professionals</h2>
+<p class="sub">Grow your business with FIXORA.</p>
+<div class="card">
+<h3>Join the FIXORA Network</h3>
+<p>Connect with customers looking for reliable home services.</p>
+</div>
+</section>
+
+<section id="book">
+<h2>Request a Service</h2>
+<p class="sub">Tell us what you need. This is a demo request form.</p>
+<form onsubmit="event.preventDefault();alert('Demo request received! Backend connection will be added in the next stage.');">
+<label>Your Name</label>
+<input type="text" placeholder="Enter your name" required>
+<label>Phone Number</label>
+<input type="tel" placeholder="Enter your phone number" required>
+<label>Service Required</label>
+<select required>
+<option value="">Select a service</option>
+<option>Plumbing</option>
+<option>Electrical</option>
+<option>AC Services</option>
+<option>Appliance Repair</option>
+</select>
+<label>Describe Your Problem</label>
+<textarea placeholder="Tell us what needs fixing"></textarea>
+<button class="btn" type="submit">Submit Request</button>
+</form>
+</section>
+
+<footer>
+<h2>FIXORA.</h2>
+<p>Your Home. Fixed Right. Transparent Pricing. Trusted Professionals.</p>
+<p>© 2026 FIXORA. All rights reserved.</p>
+</footer>
+
+</body>
+</html>
