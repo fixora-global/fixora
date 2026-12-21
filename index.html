@@ -208,5 +208,181 @@ async function loadVerifiedProfessionals() {
 
 loadVerifiedProfessionals();
 </script>
+ <section id="book" style="padding:50px 20px;background:#fff;">
+  <h2 style="text-align:center;">Book a Service</h2>
+  <p style="text-align:center;">Book a trusted FIXORA professional.</p>
+
+  <form id="booking-form" style="max-width:500px;margin:auto;">
+    <input id="booking-name" type="text" placeholder="Your Name" required>
+    <input id="booking-phone" type="tel" placeholder="Phone Number" required>
+    <select id="booking-service" required>
+      <option value="">Select Service</option>
+    </select>
+    <select id="booking-professional" required>
+      <option value="">Select Professional</option>
+    </select>
+    <input id="booking-date" type="datetime-local" required>
+    <textarea id="booking-address" placeholder="Full Address" required></textarea>
+    <button type="submit">Confirm Booking</button>
+  </form>
+</section>
+ <script>
+async function loadBookingOptions() {
+  const serviceSelect = document.getElementById("booking-service");
+  const professionalSelect = document.getElementById("booking-professional");
+
+  const { data: services, error: serviceError } = await fixoraDB
+    .from("services")
+    .select("id, service_name")
+    .eq("is_active", true);
+
+  if (serviceError) {
+    serviceSelect.innerHTML = '<option value="">Services unavailable</option>';
+  } else {
+    serviceSelect.innerHTML = '<option value="">Select Service</option>' +
+      services.map(s => `<option value="${s.id}">${s.service_name}</option>`).join("");
+  }
+
+  const { data: professionals, error: professionalError } = await fixoraDB
+    .from("professionals")
+    .select("id, profiles(full_name)")
+    .eq("is_verified", true);
+
+  if (professionalError) {
+    professionalSelect.innerHTML = '<option value="">Professionals unavailable</option>';
+  } else {
+    professionalSelect.innerHTML = '<option value="">Select Professional</option>' +
+      professionals.map(p => `<option value="${p.id}">${p.profiles?.full_name || "FIXORA Professional"}</option>`).join("");
+  }
+}
+
+loadBookingOptions();
+</script>
+ <section id="customer-account" style="padding:40px 20px;background:#f4f6fa;">
+  <h2 style="text-align:center;">Customer Account</h2>
+
+  <form id="customer-signup" style="max-width:450px;margin:auto;">
+    <h3>Create Account</h3>
+    <input id="customer-name" type="text" placeholder="Full Name" required>
+    <input id="customer-email" type="email" placeholder="Email Address" required>
+    <input id="customer-phone" type="tel" placeholder="Phone Number" required>
+    <input id="customer-location" type="text" placeholder="Your City / Area" required>
+    <input id="customer-password" type="password" placeholder="Password (minimum 6 characters)" required>
+    <button type="submit">Create Account</button>
+  </form>
+
+  <form id="customer-login" style="max-width:450px;margin:30px auto;">
+    <h3>Login</h3>
+    <input id="login-email" type="email" placeholder="Email Address" required>
+    <input id="login-password" type="password" placeholder="Password" required>
+    <button type="submit">Login</button>
+  </form>
+
+  <p id="account-message" style="text-align:center;"></p>
+  <button id="customer-logout" type="button" style="display:none;">Logout</button>
+</section>
+ <script>
+const signupForm = document.getElementById("customer-signup");
+const loginForm = document.getElementById("customer-login");
+const accountMessage = document.getElementById("account-message");
+const logoutButton = document.getElementById("customer-logout");
+
+signupForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const name = document.getElementById("customer-name").value;
+  const email = document.getElementById("customer-email").value;
+  const phone = document.getElementById("customer-phone").value;
+  const location = document.getElementById("customer-location").value;
+  const password = document.getElementById("customer-password").value;
+
+  const { error } = await fixoraDB.auth.signUp({
+    email,
+    password,
+    options: {
+      data: {
+        full_name: name,
+        phone: phone,
+        location: location,
+        role: "customer"
+      }
+    }
+  });
+
+  accountMessage.textContent = error
+    ? error.message
+    : "Account created! Please check your email for confirmation.";
+
+});
+
+loginForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("login-email").value;
+  const password = document.getElementById("login-password").value;
+
+  const { error } = await fixoraDB.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  accountMessage.textContent = error
+    ? error.message
+    : "Login successful! You can now book a service.";
+
+  if (!error) logoutButton.style.display = "block";
+});
+
+logoutButton.addEventListener("click", async () => {
+  const { error } = await fixoraDB.auth.signOut();
+  accountMessage.textContent = error
+    ? error.message
+    : "You have logged out.";
+  logoutButton.style.display = "none";
+});
+</script>
+ <script>
+document.getElementById("booking-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const { data: { user }, error: authError } = await fixoraDB.auth.getUser();
+
+  if (authError || !user) {
+    alert("Please login to your customer account first.");
+    return;
+  }
+
+  const { data: profile, error: profileError } = await fixoraDB
+    .from("profiles")
+    .select("id")
+    .eq("auth_user_id", user.id)
+    .eq("role", "customer")
+    .single();
+
+  if (profileError || !profile) {
+    alert("Customer profile not found. Please contact support.");
+    return;
+  }
+
+  const booking = {
+    customer_id: profile.id,
+    service_id: Number(document.getElementById("booking-service").value),
+    professional_id: Number(document.getElementById("booking-professional").value),
+    booking_date: new Date(document.getElementById("booking-date").value).toISOString(),
+    address: document.getElementById("booking-address").value,
+    status: "pending"
+  };
+
+  const { error } = await fixoraDB.from("bookings").insert(booking);
+
+  if (error) {
+    alert("Booking failed: " + error.message);
+    return;
+  }
+
+  alert("Booking submitted successfully!");
+  document.getElementById("booking-form").reset();
+});
+</script>
 </body>
 </html>
