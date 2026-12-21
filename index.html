@@ -172,6 +172,38 @@ const fixoraDB = window.supabase.createClient(
   <p style="text-align:center;">Choose trusted professionals for your home services.</p>
 
   <div id="verified-professionals-list" style="max-width:1000px;margin:25px auto;">
+   <script>
+async function loadVerifiedProfessionals() {
+  const list = document.getElementById("verified-professionals-list");
+
+  const { data, error } = await fixoraDB
+    .from("public_verified_professionals")
+    .select("*");
+
+  if (error) {
+    console.error(error);
+    list.textContent = "Unable to load professionals. Please try again.";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "No verified professionals available yet.";
+    return;
+  }
+
+  list.innerHTML = data.map(pro => `
+    <div style="background:white;padding:20px;margin:15px 0;border-radius:10px;">
+      <h3>${pro.full_name || "FIXORA Professional"}</h3>
+      <p>Skills: ${pro.skills || "Not specified"}</p>
+      <p>Experience: ${pro.experience_years ?? 0} years</p>
+      <p>Hourly Rate: PKR ${pro.hourly_rate ?? "Not specified"}</p>
+      <p>${pro.bio || ""}</p>
+    </div>
+  `).join("");
+}
+
+loadVerifiedProfessionals();
+</script>
     Loading professionals...
   </div>
 </section>
