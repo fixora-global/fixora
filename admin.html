@@ -132,5 +132,78 @@ async function adminLogin() {
   message.textContent = "Admin login successful!";
 }
 </script>
+ <script>
+async function loadDashboardStats()<script>
+async function loadDashboardStats() {
+  const { count: customers, error: customerError } = await fixoraDB
+    .from("profiles")
+    .select("*", { count: "exact", head: true })
+    .eq("role", "customer");
+
+  const { count: professionals, error: professionalError } = await fixoraDB
+    .from("professionals")
+    .select("*", { count: "exact", head: true });
+
+  const { count: bookings, error: bookingError } = await fixoraDB
+    .from("bookings")
+    .select("*", { count: "exact", head: true });
+
+  if (customerError || professionalError || bookingError) {
+    console.error(customerError || professionalError || bookingError);
+    return;
+  }
+
+  console.log("Customers:", customers);
+  console.log("Professionals:", professionals);
+  console.log("Bookings:", bookings);
+}
+</script> {<script>
+async function loadDashboardStats() {
+  const { count: customers, error: customerError } = await fixoraDB
+    .from("profiles")
+    .select("*", { count: "exact", head: true })
+    .eq("role", "customer");
+
+  const { count: professionals, error: professionalError } = await fixoraDB
+    .from("professionals")
+    .select("*", { count: "exact", head: true });
+
+  const { count: bookings, error: bookingError } = await fixoraDB
+    .from("bookings")
+    .select("*", { count: "exact", head: true });
+
+  if (customerError || professionalError || bookingError) {
+    console.error(customerError || professionalError || bookingError);
+    return;
+  }
+
+  console.log("Customers:", customers);
+  console.log("Professionals:", professionals);
+  console.log("Bookings:", bookings);
+}
+</script>  
+  const { count: customers, error: customerError } = await fixoraDB
+    .from("profiles")
+    .select("*", { count: "exact", head: true })
+    .eq("role", "customer");
+
+  const { count: professionals, error: professionalError } = await fixoraDB
+    .from("professionals")
+    .select("*", { count: "exact", head: true });
+
+  const { count: bookings, error: bookingError } = await fixoraDB
+    .from("bookings")
+    .select("*", { count: "exact", head: true });
+
+  if (customerError || professionalError || bookingError) {
+    console.error(customerError || professionalError || bookingError);
+    return;
+  }
+
+  console.log("Customers:", customers);
+  console.log("Professionals:", professionals);
+  console.log("Bookings:", bookings);
+}
+</script>
 </body>
 </html>
