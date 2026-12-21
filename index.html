@@ -167,12 +167,16 @@ const fixoraDB = window.supabase.createClient(
   document.getElementById("professional-form").reset();
 });
 </script>
- <section id="verified-professionals" style="padding:50px 20px;background:#f4f6fa;">
+<section id="verified-professionals" style="padding:50px 20px;background:#f4f6fa;">
   <h2 style="text-align:center;">Verified FIXORA Professionals</h2>
   <p style="text-align:center;">Choose trusted professionals for your home services.</p>
 
   <div id="verified-professionals-list" style="max-width:1000px;margin:25px auto;">
-   <script>
+    Loading professionals...
+  </div>
+</section>
+
+<script>
 async function loadVerifiedProfessionals() {
   const list = document.getElementById("verified-professionals-list");
 
@@ -182,7 +186,7 @@ async function loadVerifiedProfessionals() {
 
   if (error) {
     console.error(error);
-    list.textContent = "Unable to load professionals. Please try again.";
+    list.textContent = "Unable to load professionals.";
     return;
   }
 
@@ -204,8 +208,5 @@ async function loadVerifiedProfessionals() {
 
 loadVerifiedProfessionals();
 </script>
-    Loading professionals...
-  </div>
-</section>
 </body>
 </html>
