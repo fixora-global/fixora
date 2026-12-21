@@ -162,7 +162,65 @@ document.getElementById("total-bookings").textContent = bookings ?? 0;
   console.log("Professionals:", professionals);
   console.log("Bookings:", bookings);
 }
+ async function loadProfessionalApplications() {
+  const tbody = document.getElementById("professional-applications-body");
+
+  tbody.innerHTML = '<tr><td colspan="4">Loading...</td></tr>';
+
+  const { data, error } = await fixoraDB
+    .from("professionals")
+    .select(`
+      id,
+      skills,
+      experience_years,
+      is_verified,
+      profiles (
+        full_name
+      )
+    `)
+    .order("id", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    tbody.innerHTML = '<tr><td colspan="4">Error loading applications</td></tr>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4">No applications found</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = data.map(pro => `
+    <tr>
+      <td>${pro.profiles?.full_name || "N/A"}</td>
+      <td>${pro.skills || "N/A"}</td>
+      <td>${pro.experience_years ?? 0} years</td>
+      <td>
+        ${pro.is_verified
+          ? "Verified"
+          : `<button onclick="verifyProfessional(${pro.id})">Verify</button>`}
+      </td>
+    </tr>
+  `).join("");
+}
+
+async function verifyProfessional(id) {
+  const { error } = await fixoraDB
+    .from("professionals")
+    .update({ is_verified: true })
+    .eq("id", id);
+
+  if (error) {
+    alert("Verification failed: " + error.message);
+    return;
+  }
+
+  alert("Professional verified successfully!");
+  loadProfessionalApplications();
+}
   loadDashboardStats();
+  loadProfessionalApplications();
 </script>  
 </body>
 </html>
