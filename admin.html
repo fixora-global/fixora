@@ -59,10 +59,10 @@ th{color:#64748b}
 </div>
 
 <div class="cards">
-<div class="card"><p>Total Customers</p><h2>—</h2></div>
-<div class="card"><p>Total Professionals</p><h2>—</h2></div>
+<div class="card"><p>Total Customers</p><h2 id="total-customers">0</h2></div>
+<div class="card"><p>Total Professionals</p><h2 id="total-professionals">0</h2></div>
 <div class="card"><p>Pending Applications</p><h2>—</h2></div>
-<div class="card"><p>Total Bookings</p><h2>—</h2></div>
+<div class="card"><p>Total Bookings</p><h2 id="total-bookings">0</h2></div>
 <div class="card"><p>Completed Bookings</p><h2>—</h2></div>
 <div class="card"><p>Total Revenue</p><h2>—</h2></div>
 </div>
@@ -154,11 +154,13 @@ async function loadDashboardStats() {
   }
 
   console.log("Customers:", customers);
+ document.getElementById("total-customers").textContent = customers ?? 0;
+document.getElementById("total-professionals").textContent = professionals ?? 0;
+document.getElementById("total-bookings").textContent = bookings ?? 0;
   console.log("Professionals:", professionals);
   console.log("Bookings:", bookings);
 }
-</script> 
-
+  loadDashboardStats();
 </script>  
 </body>
 </html>
