@@ -126,6 +126,7 @@ Quality home services without hidden charges.</p>
     <p id="pro-message"></p>
   </form>
 </section>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
  <script>
 const FIXORA_SUPABASE_URL = "https://qstiijseijcesnpttdxa.supabase.co/rest/v1/";
 const FIXORA_SUPABASE_KEY = "sb_publishable_2z8UlPzo4UaVHBTIb-LjDg_XrsR5L82";
@@ -134,6 +135,37 @@ const fixoraDB = window.supabase.createClient(
   FIXORA_SUPABASE_URL,
   FIXORA_SUPABASE_KEY
 );
+  document.getElementById("professional-form").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("pro-message");
+  message.textContent = "Registering...";
+
+  const { data, error } = await fixoraDB.auth.signUp({
+    email: document.getElementById("pro-email").value,
+    password: document.getElementById("pro-password").value,
+    options: {
+      data: {
+        full_name: document.getElementById("pro-name").value,
+        phone: document.getElementById("pro-phone").value,
+        location: document.getElementById("pro-location").value,
+        skills: document.getElementById("pro-skills").value,
+        experience_years: document.getElementById("pro-experience").value,
+        hourly_rate: document.getElementById("pro-rate").value,
+        bio: document.getElementById("pro-bio").value,
+        role: "professional"
+      }
+    }
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "Registration submitted! Please check your email if confirmation is required.";
+  document.getElementById("professional-form").reset();
+});
 </script>
 </body>
 </html>
