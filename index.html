@@ -178,6 +178,35 @@ const fixoraDB = window.supabase.createClient(
 
 <script>
 async function loadVerifiedProfessionals() {
+ async function viewProfessionalProfile(professionalId) {
+  const { data, error } = await fixoraDB
+    .from("professionals")
+    .select(`
+      id,
+      skills,
+      experience_years,
+      hourly_rate,
+      bio,
+      profiles(full_name)
+    `)
+    .eq("id", professionalId)
+    .eq("is_verified", true)
+    .single();
+
+  if (error || !data) {
+    alert("Unable to load professional profile.");
+    return;
+  }
+
+  alert(
+    "Professional Profile\n\n" +
+    "Name: " + (data.profiles?.full_name || "Professional") + "\n" +
+    "Skills: " + (data.skills || "N/A") + "\n" +
+    "Experience: " + (data.experience_years || 0) + " years\n" +
+    "Hourly Rate: " + (data.hourly_rate || "N/A") + "\n" +
+    "Bio: " + (data.bio || "N/A")
+  );
+}
   const list = document.getElementById("verified-professionals-list");
 
  const { data, error } = await fixoraDB
@@ -209,6 +238,11 @@ const { data: ratingData } = await fixoraDB
       <p>Experience: ${pro.experience_years ?? 0} years</p>
       <p>Hourly Rate: PKR ${pro.hourly_rate ?? "Not specified"}</p>
       <p>${pro.bio || ""}</p>
+      <button
+  onclick="viewProfessionalProfile(${pro.id})"
+  style="padding:10px 18px;background:#172554;color:white;border:0;border-radius:6px;cursor:pointer;">
+  View Full Profile
+</button>
     </div>
   `).join("");
 }
