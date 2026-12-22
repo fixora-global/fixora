@@ -180,10 +180,13 @@ const fixoraDB = window.supabase.createClient(
 async function loadVerifiedProfessionals() {
   const list = document.getElementById("verified-professionals-list");
 
-  const { data, error } = await fixoraDB
-    .from("public_verified_professionals")
-    .select("*");
+ const { data, error } = await fixoraDB
+  .from("public_verified_professionals")
+  .select("*");
 
+const { data: ratingData } = await fixoraDB
+  .from("professional_rating_summary")
+  .select("professional_id, average_rating, total_reviews");
   if (error) {
     console.error(error);
     list.textContent = "Unable to load professionals.";
@@ -198,6 +201,10 @@ async function loadVerifiedProfessionals() {
   list.innerHTML = data.map(pro => `
     <div style="background:white;padding:20px;margin:15px 0;border-radius:10px;">
       <h3>${pro.full_name || "FIXORA Professional"}</h3>
+      <p style="color:#f59e0b;font-weight:bold;">
+  ⭐ ${ratingData?.find(r => r.professional_id === pro.id)?.average_rating ?? "No rating"} / 5
+  (${ratingData?.find(r => r.professional_id === pro.id)?.total_reviews ?? 0} Reviews)
+</p>
       <p>Skills: ${pro.skills || "Not specified"}</p>
       <p>Experience: ${pro.experience_years ?? 0} years</p>
       <p>Hourly Rate: PKR ${pro.hourly_rate ?? "Not specified"}</p>
