@@ -548,5 +548,147 @@ async function updateProfessionalBooking(id, newStatus) {
   loadProfessionalBookings();
 }
 </script>
+ <section id="customer-reviews" style="padding:40px 20px;background:#f4f6fa;">
+  <h2 style="text-align:center;">Rate Your Professional</h2>
+  <p style="text-align:center;">Share your experience after completed service.</p>
+
+  <div style="max-width:600px;margin:25px auto;background:white;padding:25px;border-radius:12px;">
+    <form id="review-form">
+      <label>Select Completed Booking</label>
+      <select id="review-booking" required style="width:100%;padding:12px;margin:10px 0;">
+        <option value="">Loading bookings...</option>
+      </select>
+
+      <label>Your Rating</label>
+      <select id="review-rating" required style="width:100%;padding:12px;margin:10px 0;">
+        <option value="">Select Stars</option>
+        <option value="5">★★★★★ - Excellent</option>
+        <option value="4">★★★★ - Very Good</option>
+        <option value="3">★★★ - Good</option>
+        <option value="2">★★ - Fair</option>
+        <option value="1">★ - Poor</option>
+      </select>
+
+      <label>Your Feedback</label>
+      <textarea id="review-comment" placeholder="Write your experience..."
+        style="width:100%;padding:12px;margin:10px 0;" required></textarea>
+
+      <button type="submit" style="padding:12px 25px;background:#172554;color:white;border:0;border-radius:6px;">
+        Submit Review
+      </button>
+    </form>
+    <p id="review-message"></p>
+  </div>
+</section>
+
+<script>
+async function loadReviewBookings() {
+  const select = document.getElementById("review-booking");
+
+  const { data: { user } } = await fixoraDB.auth.getUser();
+
+  if (!user) {
+    select.innerHTML = '<option value="">Please login first</option>';
+    return;
+  }
+
+  const { data: profile } = await fixoraDB
+    .from("profiles")
+    .select("id")
+    .eq("auth_user_id", user.id)
+    .eq("role", "customer")
+    .single();
+
+  if (!profile) {
+    select.innerHTML = '<option value="">Customer account not found</option>';
+    return;
+  }
+
+  const { data, error } = await fixoraDB
+    .from("bookings")
+    .select("id, professional_id, services(service_name)")
+    .eq("customer_id", profile.id)
+    .eq("status", "completed");
+
+  if (error) {
+    select.innerHTML = '<option value="">Unable to load bookings</option>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    select.innerHTML = '<option value="">No completed bookings available</option>';
+    return;
+  }
+
+  select.innerHTML = '<option value="">Choose a booking</option>';
+
+  data.forEach(b => {
+    const option = document.createElement("option");
+    option.value = b.id;
+    option.textContent = "Booking #" + b.id + " - " +
+      (b.services?.service_name || "Service");
+    select.appendChild(option);
+  });
+}
+
+document.getElementById("review-form").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("review-message");
+  const bookingId = document.getElementById("review-booking").value;
+  const rating = Number(document.getElementById("review-rating").value);
+  const comment = document.getElementById("review-comment").value.trim();
+
+  const { data: { user } } = await fixoraDB.auth.getUser();
+
+  if (!user || !bookingId || !rating || !comment) {
+    message.textContent = "Please complete all fields and login.";
+    return;
+  }
+
+  const { data: profile } = await fixoraDB
+    .from("profiles")
+    .select("id")
+    .eq("auth_user_id", user.id)
+    .eq("role", "customer")
+    .single();
+
+  if (!profile) {
+    message.textContent = "Customer profile not found.";
+    return;
+  }
+
+  const { data: booking, error: bookingError } = await fixoraDB
+    .from("bookings")
+    .select("id, professional_id, status")
+    .eq("id", bookingId)
+    .eq("customer_id", profile.id)
+    .eq("status", "completed")
+    .single();
+
+  if (bookingError || !booking) {
+    message.textContent = "Completed booking not found.";
+    return;
+  }
+
+  const { error } = await fixoraDB.from("reviews").insert({
+    customer_id: profile.id,
+    professional_id: booking.professional_id,
+    booking_id: booking.id,
+    rating: rating,
+    comment: comment
+  });
+
+  if (error) {
+    message.textContent = "Review failed: " + error.message;
+    return;
+  }
+
+  message.textContent = "Review submitted successfully!";
+  document.getElementById("review-form").reset();
+});
+
+loadReviewBookings();
+</script>
 </body>
 </html>
