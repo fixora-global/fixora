@@ -281,6 +281,77 @@ loadBookingOptions();
   <p id="account-message" style="text-align:center;"></p>
   <button id="customer-logout" type="button" style="display:none;">Logout</button>
 </section>
+ <section id="customer-dashboard" style="padding:40px 20px;background:#f4f6fa;">
+  <h2 style="text-align:center;">My Bookings</h2>
+  <p style="text-align:center;">View your service booking history and status.</p>
+
+  <div id="my-bookings-list" style="max-width:900px;margin:25px auto;">
+    Please login to view your bookings.
+  </div>
+
+  <button type="button" onclick="loadMyBookings()">
+    Refresh Bookings
+  </button>
+</section>
+ <script>
+async function loadMyBookings() {
+  const list = document.getElementById("my-bookings-list");
+
+  const { data: { user }, error: authError } =
+    await fixoraDB.auth.getUser();
+
+  if (authError || !user) {
+    list.textContent = "Please login to view your bookings.";
+    return;
+  }
+
+  const { data: profile, error: profileError } = await fixoraDB
+    .from("profiles")
+    .select("id")
+    .eq("auth_user_id", user.id)
+    .eq("role", "customer")
+    .single();
+
+  if (profileError || !profile) {
+    list.textContent = "Customer profile not found.";
+    return;
+  }
+
+  const { data, error } = await fixoraDB
+    .from("bookings")
+    .select(`
+      id,
+      booking_date,
+      status,
+      address,
+      services(service_name),
+      professionals(skills, profiles(full_name))
+    `)
+    .eq("customer_id", profile.id)
+    .order("id", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    list.textContent = "Unable to load your bookings.";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "You have no bookings yet.";
+    return;
+  }
+
+  list.innerHTML = data.map(b => `
+    <div style="background:white;padding:20px;margin:15px 0;border-radius:10px;">
+      <h3>Booking #${b.id}</h3>
+      <p>Service: ${b.services?.service_name || "N/A"}</p>
+      <p>Professional: ${b.professionals?.profiles?.full_name || "N/A"}</p>
+      <p>Date: ${new Date(b.booking_date).toLocaleString()}</p>
+      <p>Status: <strong>${b.status}</strong></p>
+    </div>
+  `).join("");
+}
+</script>
  <script>
 const signupForm = document.getElementById("customer-signup");
 const loginForm = document.getElementById("customer-login");
