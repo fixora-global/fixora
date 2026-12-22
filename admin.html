@@ -88,6 +88,17 @@ th{color:#64748b}
 </div>
   <div class="section" id="reviews">
   <h2>Customer Reviews Management</h2>
+    <div style="display:flex;gap:20px;flex-wrap:wrap;margin:20px 0;">
+  <div style="background:#172554;color:white;padding:20px;border-radius:10px;min-width:180px;">
+    <h3>Total Reviews</h3>
+    <h2 id="total-reviews">0</h2>
+  </div>
+
+  <div style="background:#172554;color:white;padding:20px;border-radius:10px;min-width:180px;">
+    <h3>Average Rating</h3>
+    <h2 id="average-rating">0 / 5</h2>
+  </div>
+</div>
   <table>
   </div>
     <thead>
@@ -296,7 +307,17 @@ async function loadAdminReviews() {
     tbody.innerHTML = `<tr><td colspan="7">Error: ${error.message}</td></tr>`;
     return;
   }
+<div style="display:flex;gap:20px;flex-wrap:wrap;margin:20px 0;">
+  <div style="background:#172554;color:white;padding:20px;border-radius:10px;min-width:180px;">
+    <h3>Total Reviews</h3>
+    <h2 id="total-reviews">0</h2>
+  </div>
 
+  <div style="background:#172554;color:white;padding:20px;border-radius:10px;min-width:180px;">
+    <h3>Average Rating</h3>
+    <h2 id="average-rating">0 / 5</h2>
+  </div>
+</div>
   if (!data || data.length === 0) {
     tbody.innerHTML = '<tr><td colspan="7">No reviews found.</td></tr>';
     return;
