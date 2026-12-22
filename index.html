@@ -281,6 +281,18 @@ loadBookingOptions();
   <p id="account-message" style="text-align:center;"></p>
   <button id="customer-logout" type="button" style="display:none;">Logout</button>
 </section>
+ <section id="professional-dashboard" style="padding:40px 20px;background:#eef2f7;">
+  <h2 style="text-align:center;">Professional Dashboard</h2>
+  <p style="text-align:center;">Manage your assigned service bookings.</p>
+
+  <div id="professional-bookings-list" style="max-width:900px;margin:25px auto;">
+    Please login with your professional account.
+  </div>
+
+  <button type="button" onclick="loadProfessionalBookings()">
+    Refresh My Bookings
+  </button>
+</section>
  <section id="customer-dashboard" style="padding:40px 20px;background:#f4f6fa;">
   <h2 style="text-align:center;">My Bookings</h2>
   <p style="text-align:center;">View your service booking history and status.</p>
@@ -454,6 +466,87 @@ document.getElementById("booking-form").addEventListener("submit", async (e) => 
   alert("Booking submitted successfully!");
   document.getElementById("booking-form").reset();
 });
+</script>
+ <script>
+async function loadProfessionalBookings() {
+  const list = document.getElementById("professional-bookings-list");
+
+  const { data: { user } } = await fixoraDB.auth.getUser();
+
+  if (!user) {
+    list.textContent = "Please login with your professional account.";
+    return;
+  }
+
+  const { data: profile } = await fixoraDB
+    .from("profiles")
+    .select("id")
+    .eq("auth_user_id", user.id)
+    .eq("role", "professional")
+    .single();
+
+  if (!profile) {
+    list.textContent = "Professional profile not found.";
+    return;
+  }
+
+  const { data: professional } = await fixoraDB
+    .from("professionals")
+    .select("id")
+    .eq("profile_id", profile.id)
+    .single();
+
+  if (!professional) {
+    list.textContent = "Professional account not found.";
+    return;
+  }
+
+  const { data, error } = await fixoraDB
+    .from("bookings")
+    .select("id, booking_date, status, address, services(service_name)")
+    .eq("professional_id", professional.id)
+    .order("id", { ascending: false });
+
+  if (error) {
+    list.textContent = "Unable to load bookings.";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "No assigned bookings yet.";
+    return;
+  }
+
+  list.innerHTML = data.map(b => `
+    <div style="background:white;padding:20px;margin:15px 0;border-radius:10px;">
+      <h3>Booking #${b.id}</h3>
+      <p>Service: ${b.services?.service_name || "N/A"}</p>
+      <p>Date: ${new Date(b.booking_date).toLocaleString()}</p>
+      <p>Address: ${b.address || "N/A"}</p>
+      <p>Status: <strong>${b.status}</strong></p>
+      ${b.status === "accepted" ? `
+        <button onclick="updateProfessionalBooking(${b.id}, 'completed')">
+          Mark Completed
+        </button>
+      ` : ""}
+    </div>
+  `).join("");
+}
+
+async function updateProfessionalBooking(id, newStatus) {
+  const { error } = await fixoraDB
+    .from("bookings")
+    .update({ status: newStatus })
+    .eq("id", id);
+
+  if (error) {
+    alert("Update failed: " + error.message);
+    return;
+  }
+
+  alert("Booking status updated successfully!");
+  loadProfessionalBookings();
+}
 </script>
 </body>
 </html>
