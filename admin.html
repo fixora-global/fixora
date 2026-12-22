@@ -137,7 +137,63 @@ async function adminLogin() {
 }
 </script>
  <script>
-  
+  async function loadBookings() {
+  const tbody = document.getElementById("recent-bookings-body");
+
+  tbody.innerHTML = '<tr><td colspan="4">Loading...</td></tr>';
+
+  const { data, error } = await fixoraDB
+    .from("bookings")
+    .select(`
+      id,
+      booking_date,
+      status,
+      profiles:customer_id(full_name),
+      services:service_id(service_name)
+    `)
+    .order("id", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    tbody.innerHTML = '<tr><td colspan="4">Unable to load bookings</td></tr>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4">No bookings found</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = data.map(b => `
+    <tr>
+      <td>${b.id}</td>
+      <td>${b.profiles?.full_name || "Customer"}</td>
+      <td>${b.services?.service_name || "Service"}</td>
+      <td>
+        ${b.status}
+        ${b.status === "pending" ? `
+          <button onclick="updateBookingStatus(${b.id}, 'accepted')">Accept</button>
+          <button onclick="updateBookingStatus(${b.id}, 'cancelled')">Cancel</button>
+        ` : ""}
+      </td>
+    </tr>
+  `).join("");
+}
+
+async function updateBookingStatus(id, newStatus) {
+  const { error } = await fixoraDB
+    .from("bookings")
+    .update({ status: newStatus })
+    .eq("id", id);
+
+  if (error) {
+    alert("Status update failed: " + error.message);
+    return;
+  }
+
+  alert("Booking status updated successfully!");
+  loadBookings();
+}
 async function loadDashboardStats() {
   const { count: customers, error: customerError } = await fixoraDB
     .from("profiles")
@@ -222,6 +278,7 @@ async function verifyProfessional(id) {
   loadProfessionalApplications();
 }
   loadDashboardStats();
+   loadBookings();
   loadProfessionalApplications();
 </script>  
 </body>
