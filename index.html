@@ -690,5 +690,50 @@ document.getElementById("review-form").addEventListener("submit", async function
 
 loadReviewBookings();
 </script>
+ <section id="public-reviews" style="padding:45px 20px;background:#eef2f7;">
+  <h2 style="text-align:center;">Customer Reviews & Ratings</h2>
+  <p style="text-align:center;">Real feedback from customers who used FIXORA.</p>
+
+  <div id="public-reviews-list" style="max-width:900px;margin:25px auto;">
+    Loading customer reviews...
+  </div>
+</section>
+
+<script>
+async function loadPublicReviews() {
+  const list = document.getElementById("public-reviews-list");
+
+  const { data, error } = await fixoraDB
+    .from("public_professional_reviews")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Unable to load reviews: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "No customer reviews available yet.";
+    return;
+  }
+
+  list.innerHTML = data.map(review => `
+    <div style="background:white;padding:22px;margin:15px 0;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+      <h3>${review.professional_name || "Professional"}</h3>
+      <p style="color:#64748b;">${review.service_name || "Service"}</p>
+      <p style="color:#f59e0b;font-size:22px;">
+        ${"★".repeat(Number(review.rating))}${"☆".repeat(5 - Number(review.rating))}
+      </p>
+      <p>${review.comment || ""}</p>
+      <small style="color:#64748b;">
+        ${new Date(review.created_at).toLocaleDateString()}
+      </small>
+    </div>
+  `).join("");
+}
+
+loadPublicReviews();
+</script>
 </body>
 </html>
