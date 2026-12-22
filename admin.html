@@ -93,27 +93,7 @@ th{color:#64748b}
     <h3>Total Reviews</h3>
     <h2 id="total-reviews">0</h2>
   </div>
-<div class="section" id="professional-performance">
-  <h2>Professional Performance Dashboard</h2>
 
-  <div style="overflow-x:auto;">
-    <table>
-      <thead>
-        <tr>
-          <th>Professional</th>
-          <th>Total Bookings</th>
-          <th>Completed Jobs</th>
-          <th>Average Rating</th>
-        </tr>
-      </thead>
-      <tbody id="professional-performance-body">
-        <tr>
-          <td colspan="4">Loading performance...</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</div>
   <div style="background:#172554;color:white;padding:20px;border-radius:10px;min-width:180px;">
     <h3>Average Rating</h3>
     <h2 id="average-rating">0 / 5</h2>
@@ -374,59 +354,6 @@ async function deleteAdminReview(reviewId) {
   alert("Review deleted successfully!");
   loadAdminReviews();
 }
-   async function loadProfessionalPerformance() {
-  const tbody = document.getElementById("professional-performance-body");
-
-  const { data: professionals, error } = await fixoraDB
-    .from("public_verified_professionals")
-    .select("id, full_name");
-
-  if (error) {
-    tbody.innerHTML = `<tr><td colspan="4">Error: ${error.message}</td></tr>`;
-    return;
-  }
-
-  const { data: bookings, error: bookingError } = await fixoraDB
-    .from("bookings")
-    .select("professional_id, status");
-
-  if (bookingError) {
-    tbody.innerHTML = `<tr><td colspan="4">Error: ${bookingError.message}</td></tr>`;
-    return;
-  }
-
-  const { data: ratings, error: ratingError } = await fixoraDB
-    .from("professional_rating_summary")
-    .select("professional_id, average_rating");
-
-  if (ratingError) {
-    tbody.innerHTML = `<tr><td colspan="4">Error: ${ratingError.message}</td></tr>`;
-    return;
-  }
-
-  tbody.innerHTML = professionals.map(pro => {
-    const proBookings = bookings.filter(
-      booking => booking.professional_id === pro.id
-    );
-
-    const completed = proBookings.filter(
-      booking => booking.status === "completed"
-    ).length;
-
-    const rating = ratings.find(
-      item => item.professional_id === pro.id
-    );
-
-    return `
-      <tr>
-        <td>${pro.full_name || "Professional"}</td>
-        <td>${proBookings.length}</td>
-        <td>${completed}</td>
-        <td>${rating?.average_rating ?? "No rating"} / 5</td>
-      </tr>
-    `;
-  }).join("");
-}
 async function verifyProfessional(id) {
   const { error } = await fixoraDB
     .from("professionals")
@@ -445,7 +372,6 @@ async function verifyProfessional(id) {
    loadBookings();
   loadProfessionalApplications();
    loadAdminReviews();
-   loadPofessionalPerformance();
 </script>  
 </body>
 </html>
