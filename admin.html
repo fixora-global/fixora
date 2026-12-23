@@ -448,7 +448,7 @@ async function loadAdminReviews() {
       <td>
   ${payment.payment_status || "Pending"}
   ${
-    payment.payment_status === "pending"
+   String(payment.payment_status || "").trim().toLowerCase() === "pending"
       ? `
         <button onclick="updatePaymentStatus(${payment.id}, 'paid')">
           Approve Payment
