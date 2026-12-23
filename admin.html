@@ -333,12 +333,7 @@ document.getElementById("total-bookings").textContent = bookings ?? 0;
   `).join("");
 }
 async function loadAdminReviews() {
-  const tbody = document.getElementById("admin-reviews-body");
-  const average = data.length
-  ? (data.reduce((sum, review) => sum + Number(review.rating), 0) / data.length).toFixed(1)
-  : "0.0";
-
-document.getElementById("average-rating").textContent = average + " / 5";
+ 
 
   const { data, error } = await fixoraDB
     .from("public_professional_reviews")
@@ -351,6 +346,13 @@ document.getElementById("average-rating").textContent = average + " / 5";
   }
 
   if (!data || data.length === 0) {
+    document.getElementById("total-reviews").textContent = data.length;
+
+const average = data.length
+  ? (data.reduce((sum, review) => sum + Number(review.rating), 0) / data.length).toFixed(1)
+  : "0.0";
+
+document.getElementById("average-rating").textContent = average + " / 5";
     tbody.innerHTML = '<tr><td colspan="7">No reviews found.</td></tr>';
     return;
   }
