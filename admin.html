@@ -375,18 +375,25 @@ async function loadAdminReviews() {
 async function deleteAdminReview(reviewId) {
   if (!confirm("Are you sure you want to delete this review?")) return;
 
-  const { error } = await fixoraDB
+  const { data, error } = await fixoraDB
     .from("reviews")
     .delete()
-    .eq("id", reviewId);
+    .eq("id", reviewId)
+    .select("id");
 
   if (error) {
     alert("Delete failed: " + error.message);
     return;
   }
 
+  if (!data || data.length === 0) {
+    alert("Review was not deleted. Check Admin Delete Policy.");
+    return;
+  }
+
   alert("Review deleted successfully!");
-  loadAdminReviews();
+
+  await loadAdminReviews();
 }
    async function loadProfessionalPerformance() {
   const tbody = document.getElementById("professional-performance-body");
