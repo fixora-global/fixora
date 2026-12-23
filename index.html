@@ -330,7 +330,7 @@ async function loadBookingOptions() {
   }
 }
 
-async function loadMyBookings() {
+async async function loadMyBookings() {
   const list = document.getElementById("my-bookings-list");
 
   const { data: { user }, error: authError } =
@@ -442,7 +442,7 @@ loadBookingOptions();
   </button>
 </section>
  <script>
-async function loadMyBookings() {
+async async function loadMyBookings() {
   const list = document.getElementById("my-bookings-list");
 
   const { data: { user }, error: authError } =
