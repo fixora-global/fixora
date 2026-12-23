@@ -279,6 +279,57 @@ loadVerifiedProfessionals();
   </form>
 </section>
  <script>
+async function loadBookingOptions() {
+  const serviceSelect = document.getElementById("booking-service");
+  const professionalSelect = document.getElementById("booking-professional");
+
+  if (!serviceSelect || !professionalSelect) return;
+
+  serviceSelect.innerHTML = '<option value="">Loading services...</option>';
+  professionalSelect.innerHTML = '<option value="">Loading professionals...</option>';
+
+  const [servicesResult, professionalsResult] = await Promise.all([
+    fixoraDB
+      .from("services")
+      .select("id, service_name")
+      .eq("is_active", true)
+      .order("service_name", { ascending: true }),
+    fixoraDB
+      .from("public_verified_professionals")
+      .select("id, full_name")
+  ]);
+
+  serviceSelect.innerHTML = '<option value="">Select Service</option>';
+  if (servicesResult.error) {
+    console.error("Booking services error:", servicesResult.error);
+    serviceSelect.innerHTML = '<option value="">Unable to load services</option>';
+  } else if (!servicesResult.data || servicesResult.data.length === 0) {
+    serviceSelect.innerHTML = '<option value="">No services available</option>';
+  } else {
+    servicesResult.data.forEach(service => {
+      const option = document.createElement("option");
+      option.value = service.id;
+      option.textContent = service.service_name || "Home Service";
+      serviceSelect.appendChild(option);
+    });
+  }
+
+  professionalSelect.innerHTML = '<option value="">Select Professional</option>';
+  if (professionalsResult.error) {
+    console.error("Booking professionals error:", professionalsResult.error);
+    professionalSelect.innerHTML = '<option value="">Unable to load professionals</option>';
+  } else if (!professionalsResult.data || professionalsResult.data.length === 0) {
+    professionalSelect.innerHTML = '<option value="">No verified professionals available</option>';
+  } else {
+    professionalsResult.data.forEach(professional => {
+      const option = document.createElement("option");
+      option.value = professional.id;
+      option.textContent = professional.full_name || "FIXORA Professional";
+      professionalSelect.appendChild(option);
+    });
+  }
+}
+
 async function loadMyBookings() {
   const list = document.getElementById("my-bookings-list");
 
