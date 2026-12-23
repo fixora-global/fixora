@@ -294,6 +294,12 @@ const fixoraDB = window.supabase.createClient(
   FIXORA_SUPABASE_URL,
   FIXORA_SUPABASE_KEY
 );
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
 </script>
  <div id="admin-login" style="display:block; padding:30px; max-width:400px; margin:50px auto; background:white; border-radius:12px;">
   <h2>FIXORA Admin Login</h2>
@@ -467,8 +473,8 @@ document.getElementById("total-bookings").textContent = bookings ?? 0;
 
   tbody.innerHTML = data.map(pro => `
     <tr>
-      <td>${pro.profiles?.full_name || "N/A"}</td>
-      <td>${pro.skills || "N/A"}</td>
+      <td>${escapeHTML(pro.profiles?.full_name || "N/A")}</td>
+      <td>${escapeHTML(pro.skills || "N/A")}</td>
       <td>${pro.experience_years ?? 0} years</td>
       <td>
         ${pro.is_verified
@@ -487,7 +493,7 @@ async function loadAdminReviews() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    tbody.innerHTML = `<tr><td colspan="7">Error: ${error.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7">Error: ${escapeHTML(error.message)}</td></tr>`;
     return;
   }
 
@@ -507,10 +513,10 @@ async function loadAdminReviews() {
   tbody.innerHTML = data.map(review => `
     <tr>
       <td>${review.id ?? "N/A"}</td>
-      <td>${review.professional_name || "N/A"}</td>
-      <td>${review.service_name || "N/A"}</td>
+      <td>${escapeHTML(review.professional_name || "N/A")}</td>
+      <td>${escapeHTML(review.service_name || "N/A")}</td>
       <td>${review.rating || 0}</td>
-      <td>${review.comment || "No comment"}</td>
+      <td>${escapeHTML(review.comment || "No comment")}</td>
       <td>${new Date(review.created_at).toLocaleDateString()}</td>
       <td>
         <button onclick="deleteAdminReview(${review.id})">Delete</button>
@@ -530,7 +536,7 @@ async function loadAdminPayments() {
 
   if (error) {
     console.error("Payments Error:", error);
-    tbody.innerHTML = `<tr><td colspan="6">Error: ${error.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6">Error: ${escapeHTML(error.message)}</td></tr>`;
     return;
   }
 
@@ -544,9 +550,9 @@ async function loadAdminPayments() {
       <td>—</td>
       <td>${b.id}</td>
       <td>Not set</td>
-      <td>${b.payment_method || "Cash"}</td>
+      <td>${escapeHTML(b.payment_method || "Cash")}</td>
       <td>
-        ${b.payment_status || "unpaid"}
+        ${escapeHTML(b.payment_status || "unpaid")}
         ${b.payment_status === "unpaid" ? `
           <button onclick="updatePaymentStatus(${b.id}, 'paid')">
             Mark as Paid
@@ -576,7 +582,7 @@ async function loadAdminServices() {
     console.error("Services Error:", error);
     tbody.innerHTML = `
       <tr>
-        <td colspan="6">Unable to load services: ${error.message}</td>
+        <td colspan="6">Unable to load services: ${escapeHTML(error.message)}</td>
       </tr>
     `;
     return;
@@ -590,15 +596,6 @@ async function loadAdminServices() {
     `;
     return;
   }
-
-  const escapeHTML = value =>
-    String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[char]);
 
   tbody.innerHTML = data.map(service => `
     <tr>
@@ -766,7 +763,7 @@ async function deleteAdminReview(reviewId) {
 
     return `
       <tr>
-        <td>${profile?.full_name || "N/A"}</td>
+        <td>${escapeHTML(profile?.full_name || "N/A")}</td>
         <td>${proBookings.length}</td>
         <td>${completed}</td>
         <td>${rating?.average_rating ?? "No rating"} / 5</td>
@@ -803,7 +800,7 @@ async function loadAdminCustomers() {
 
   if (error) {
     console.error("Customers Error:", error);
-    tbody.innerHTML = `<tr><td colspan="5">Error: ${error.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="5">Error: ${escapeHTML(error.message)}</td></tr>`;
     return;
   }
 
@@ -815,9 +812,9 @@ async function loadAdminCustomers() {
   tbody.innerHTML = data.map(customer => `
     <tr>
       <td>${customer.id}</td>
-      <td>${customer.full_name || "N/A"}</td>
-      <td>${customer.phone || "N/A"}</td>
-      <td>${customer.location || "N/A"}</td>
+      <td>${escapeHTML(customer.full_name || "N/A")}</td>
+      <td>${escapeHTML(customer.phone || "N/A")}</td>
+      <td>${escapeHTML(customer.location || "N/A")}</td>
       <td>${customer.created_at
         ? new Date(customer.created_at).toLocaleDateString()
         : "N/A"}</td>
