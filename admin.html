@@ -301,9 +301,8 @@ const fixoraDB = window.supabase.createClient(
   <input id="admin-password" type="password" placeholder="Password" style="width:100%;padding:12px;margin:8px 0;">
   <button onclick="adminLogin()">Login</button>
   <p id="login-message"></p>
-</div><script>
-
- <script>
+</div>
+<script>
  
 async function adminLogin() {
   const email = document.getElementById("admin-email").value.trim();
