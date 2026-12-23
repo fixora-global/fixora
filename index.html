@@ -154,6 +154,36 @@ const fixoraDB = window.supabase.createClient(
 </section>
 
 <script>
+async function viewProfessionalProfile(professionalId) {
+  const { data, error } = await fixoraDB
+    .from("professionals")
+    .select(`
+      id,
+      skills,
+      experience_years,
+      hourly_rate,
+      bio,
+      profiles(full_name)
+    `)
+    .eq("id", professionalId)
+    .eq("is_verified", true)
+    .single();
+
+  if (error || !data) {
+    alert("Unable to load professional profile.");
+    return;
+  }
+
+  alert(
+    "Professional Profile\\n\\n" +
+    "Name: " + (data.profiles?.full_name || "Professional") + "\\n" +
+    "Skills: " + (data.skills || "N/A") + "\\n" +
+    "Experience: " + (data.experience_years || 0) + " years\\n" +
+    "Hourly Rate: " + (data.hourly_rate || "N/A") + "\\n" +
+    "Bio: " + (data.bio || "N/A")
+  );
+}
+
 async function loadVerifiedProfessionals() {
  async function viewProfessionalProfile(professionalId) {
   const { data, error } = await fixoraDB
