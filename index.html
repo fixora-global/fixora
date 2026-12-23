@@ -270,29 +270,50 @@ async function loadBookingOptions() {
   const serviceSelect = document.getElementById("booking-service");
   const professionalSelect = document.getElementById("booking-professional");
 
+  // Load active services
   const { data: services, error: serviceError } = await fixoraDB
     .from("services")
     .select("id, service_name")
-    .eq("is_active", true);
+    .eq("is_active", true)
+    .order("id", { ascending: true });
 
   if (serviceError) {
     serviceSelect.innerHTML = '<option value="">Services unavailable</option>';
+    console.error("Services Error:", serviceError);
   } else {
     serviceSelect.innerHTML = '<option value="">Select Service</option>' +
-      services.map(s => `<option value="${s.id}">${s.service_name}</option>`).join("");
+      services.map(s =>
+        `<option value="${s.id}">${s.service_name}</option>`
+      ).join("");
   }
 
+  // Load verified professionals with their names and skills
   const { data: professionals, error: professionalError } = await fixoraDB
     .from("professionals")
-    .select("id, profiles(full_name)")
-    .eq("is_verified", true);
+    .select("id, skills, experience_years, hourly_rate, profiles(full_name)")
+    .eq("is_verified", true)
+    .order("id", { ascending: true });
 
   if (professionalError) {
     professionalSelect.innerHTML = '<option value="">Professionals unavailable</option>';
-  } else {
-    professionalSelect.innerHTML = '<option value="">Select Professional</option>' +
-      professionals.map(p => `<option value="${p.id}">${p.profiles?.full_name || "FIXORA Professional"}</option>`).join("");
+    console.error("Professionals Error:", professionalError);
+    return;
   }
+
+  if (!professionals || professionals.length === 0) {
+    professionalSelect.innerHTML = '<option value="">No verified professionals available</option>';
+    return;
+  }
+
+  professionalSelect.innerHTML = '<option value="">Select Professional</option>' +
+    professionals.map(p => `
+      <option value="${p.id}">
+        ${p.profiles?.full_name || "Professional"} — 
+        ${p.skills || "General"} — 
+        ${p.experience_years ?? 0} Years — 
+        PKR ${p.hourly_rate ?? 0}/hr
+      </option>
+    `).join("");
 }
 
 loadBookingOptions();
