@@ -493,6 +493,8 @@ document.getElementById("booking-form").addEventListener("submit", async (e) => 
     professional_id: Number(document.getElementById("booking-professional").value),
     booking_date: new Date(document.getElementById("booking-date").value).toISOString(),
     address: document.getElementById("booking-address").value,
+   payment_method: document.getElementById("payment-method").value,
+payment_status: "unpaid",
     status: "pending"
   };
 
