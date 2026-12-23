@@ -79,27 +79,6 @@ Quality home services without hidden charges.</p>
 </div>
 </section>
 
-<section id="book">
-<h2>Request a Service</h2>
-<p class="sub">Tell us what you need. This is a demo request form.</p>
-<form onsubmit="event.preventDefault();alert('Demo request received! Backend connection will be added in the next stage.');">
-<label>Your Name</label>
-<input type="text" placeholder="Enter your name" required>
-<label>Phone Number</label>
-<input type="tel" placeholder="Enter your phone number" required>
-<label>Service Required</label>
-<select required>
-<option value="">Select a service</option>
-<option>Plumbing</option>
-<option>Electrical</option>
-<option>AC Services</option>
-<option>Appliance Repair</option>
-</select>
-<label>Describe Your Problem</label>
-<textarea placeholder="Tell us what needs fixing"></textarea>
-<button class="btn" type="submit">Submit Request</button>
-</form>
-</section>
 
 <footer>
 <h2>FIXORA.</h2>
@@ -276,7 +255,7 @@ async function loadBookingOptions() {
     .select("id, service_name")
     .eq("is_active", true)
     .order("id", { ascending: true });
- consol.log("BOOKING SERVICES:",services);
+
 
   if (serviceError) {
     serviceSelect.innerHTML = '<option value="">Services unavailable</option>';
