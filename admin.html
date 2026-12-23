@@ -152,6 +152,54 @@ th{color:#64748b}
     </tbody>
   </table>
 </div>
+  <div class="section" id="services">
+  <h2>Services Management</h2>
+
+  <div style="margin-bottom:20px;">
+    <input
+      type="text"
+      id="service-name"
+      placeholder="Service Name"
+    >
+
+    <input
+      type="text"
+      id="service-description"
+      placeholder="Service Description"
+    >
+
+    <input
+      type="number"
+      id="service-price"
+      placeholder="Base Price"
+    >
+
+    <button onclick="addAdminService()">
+      Add Service
+    </button>
+  </div>
+
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Service Name</th>
+          <th>Description</th>
+          <th>Base Price</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody id="admin-services-body">
+        <tr>
+          <td colspan="6">Loading services...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
   <div class="section" id="payments">
   <h2>Payments Management</h2>
 
@@ -463,6 +511,93 @@ async function loadAdminReviews() {
       <td>${new Date(payment.created_at).toLocaleDateString()}</td>
     </tr>
   `).join("");
+}
+   async function loadAdminServices() {
+  const tbody = document.getElementById("admin-services-body");
+
+  tbody.innerHTML = '<tr><td colspan="6">Loading services...</td></tr>';
+
+  const { data, error } = await fixoraDB
+    .from("services")
+    .select("*")
+    .order("id", { ascending: true });
+
+  if (error) {
+    console.error("Services Error:", error);
+    tbody.innerHTML = `<tr><td colspan="6">Error: ${error.message}</td></tr>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6">No services available.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = data.map(service => `
+    <tr>
+      <td>${service.id}</td>
+      <td>${service.service_name}</td>
+      <td>${service.description || "N/A"}</td>
+      <td>${service.base_price}</td>
+      <td>${service.is_active ? "Active" : "Inactive"}</td>
+      <td>
+        <button onclick="toggleAdminService(${service.id}, ${!service.is_active})">
+          ${service.is_active ? "Deactivate" : "Activate"}
+        </button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+
+async function addAdminService() {
+  const name = document.getElementById("service-name").value.trim();
+  const description = document.getElementById("service-description").value.trim();
+  const price = document.getElementById("service-price").value;
+
+  if (!name || !price || Number(price) < 0) {
+    alert("Please enter a service name and valid price.");
+    return;
+  }
+
+  const { error } = await fixoraDB
+    .from("services")
+    .insert([{
+      service_name: name,
+      description: description,
+      base_price: Number(price),
+      is_active: true
+    }]);
+
+  if (error) {
+    alert("Service could not be added: " + error.message);
+    return;
+  }
+
+  alert("Service added successfully!");
+
+  document.getElementById("service-name").value = "";
+  document.getElementById("service-description").value = "";
+  document.getElementById("service-price").value = "";
+
+  loadAdminServices();
+}
+
+
+async function toggleAdminService(serviceId, newStatus) {
+  const { error } = await fixoraDB
+    .from("services")
+    .update({ is_active: newStatus })
+    .eq("id", serviceId);
+
+  if (error) {
+    alert("Service status update failed: " + error.message);
+    return;
+  }
+
+  alert("Service status updated successfully!");
+
+  loadAdminServices();
 }
   async function updatePaymentStatus(paymentId, newStatus) {
   const confirmAction = confirm(
