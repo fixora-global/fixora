@@ -258,7 +258,8 @@ async function adminLogin() {
 }
 </script>
  <script>
-  async function loadBookings() {
+ 
+ async function loadBookings() {
   const tbody = document.getElementById("recent-bookings-body");
 
   tbody.innerHTML = '<tr><td colspan="4">Loading...</td></tr>';
@@ -277,11 +278,6 @@ async function adminLogin() {
   if (error) {
     console.error(error);
     tbody.innerHTML = '<tr><td colspan="4">Unable to load bookings</td></tr>';
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4">No bookings found</td></tr>';
     return;
   }
 
@@ -521,7 +517,7 @@ async function verifyProfessional(id) {
   const { error } = await fixoraDB
     .from("professionals")
     .update({ is_verified: true })
-    .eq("id", id);
+ .eq("id", id);
 
   if (error) {
     alert("Verification failed: " + error.message);
@@ -529,13 +525,14 @@ async function verifyProfessional(id) {
   }
 
   alert("Professional verified successfully!");
-
-  loadProfessionalApplications();
-  loadProfessionalPerformance();
-  loadDashboardStats();
-  loadBookings();
-  loadAdminReviews();
 }
-</script>   
+
+loadProfessionalApplications();
+loadProfessionalPerformance();
+loadDashboardStats();
+loadBookings();
+loadAdminReviews();
+
+</script>
 </body>
 </html>
