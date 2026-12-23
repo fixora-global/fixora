@@ -302,36 +302,7 @@ const fixoraDB = window.supabase.createClient(
   <button onclick="adminLogin()">Login</button>
   <p id="login-message"></p>
 </div><script>
-async function adminLogin() {
-  const email = document.getElementById("admin-email").value;
-  const password = document.getElementById("admin-password").value;
-  const message = document.getElementById("login-message");
 
-  const { data, error } = await fixoraDB.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    message.textContent = error.message;
-    return;
-  }
-
-  const { data: profile, error: profileError } = await fixoraDB
-    .from("profiles")
-    .select("role")
-    .eq("auth_user_id", data.user.id)
-    .single();
-
-  if (profileError || profile.role !== "admin") {
-    await fixoraDB.auth.signOut();
-    message.textContent = "Admin access denied.";
-    return;
-  }
-
-  message.textContent = "Admin login successful!";
-}
-</script>
  <script>
  
 async function adminLogin() {
@@ -376,6 +347,7 @@ async function adminLogin() {
   loadBookings();
   loadAdminReviews();
   loadAdminPayments();
+  loadAdminServices();
 }
 
 async function updateBookingStatus(id, newStatus) {
@@ -549,7 +521,63 @@ async function loadAdminPayments() {
   `).join("");
 }
 
+async function loadAdminServices() {
+  const tbody = document.getElementById("admin-services-body");
 
+  tbody.innerHTML = `
+    <tr>
+      <td colspan="6">Loading services...</td>
+    </tr>
+  `;
+
+  const { data, error } = await fixoraDB
+    .from("services")
+    .select("id, service_name, description, base_price, is_active")
+    .order("id", { ascending: false });
+
+  if (error) {
+    console.error("Services Error:", error);
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6">Unable to load services: ${error.message}</td>
+      </tr>
+    `;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6">No services available.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  const escapeHTML = value =>
+    String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+
+  tbody.innerHTML = data.map(service => `
+    <tr>
+      <td>${Number(service.id)}</td>
+      <td>${escapeHTML(service.service_name)}</td>
+      <td>${escapeHTML(service.description)}</td>
+      <td>${escapeHTML(service.base_price)}</td>
+      <td>${service.is_active ? "Active" : "Inactive"}</td>
+      <td>
+        <button onclick="toggleAdminService(${Number(service.id)}, ${!service.is_active})">
+          ${service.is_active ? "Deactivate" : "Activate"}
+        </button>
+      </td>
+    </tr>
+  `).join("");
+}
 async function addAdminService() {
   const name = document.getElementById("service-name").value.trim();
   const description = document.getElementById("service-description").value.trim();
