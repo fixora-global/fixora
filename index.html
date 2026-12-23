@@ -739,6 +739,73 @@ loadReviewBookings();
 </section>
 
 <script>
+ async function loadCustomerServices() {
+  const container = document.getElementById("customer-services-list");
+
+  container.innerHTML = "<p>Loading available services...</p>";
+
+  const { data, error } = await fixoraDB
+    .from("services")
+    .select("*")
+    .eq("is_active", true)
+    .order("id", { ascending: true });
+
+  if (error) {
+    console.error("Customer Services Error:", error);
+    container.textContent = "Unable to load services: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.textContent = "No services currently available.";
+    return;
+  }
+
+  const icons = {
+    plumbing: "🔧",
+    electrical: "⚡",
+    ac: "❄️",
+    cleaning: "🧹",
+    painting: "🎨",
+    appliance: "🛠️",
+    carpentry: "🪚"
+  };
+
+  container.innerHTML = "";
+
+  data.forEach(service => {
+    const name = service.service_name || "Home Service";
+    const key = name.toLowerCase();
+
+    const iconKey = Object.keys(icons).find(item =>
+      key.includes(item)
+    );
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const icon = document.createElement("div");
+    icon.className = "icon";
+    icon.textContent = icons[iconKey] || "🛠️";
+
+    const heading = document.createElement("h3");
+    heading.textContent = name;
+
+    const description = document.createElement("p");
+    description.textContent = service.description || "Professional home service.";
+
+    const price = document.createElement("p");
+    price.style.fontWeight = "bold";
+    price.style.marginTop = "10px";
+    price.textContent = "Base Price: PKR " +
+      Number(service.base_price).toLocaleString();
+
+    card.append(icon, heading, description, price);
+    container.appendChild(card);
+  });
+}
+
+loadCustomerServices();
 async function loadPublicReviews() {
   const list = document.getElementById("public-reviews-list");
 
