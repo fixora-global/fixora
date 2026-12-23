@@ -418,7 +418,38 @@ async function loadAdminReviews() {
     </tr>
   `).join("");
 }
- 
+ async function loadAdminPayments() {
+  const tbody = document.getElementById("admin-payments-body");
+
+  tbody.innerHTML = '<tr><td colspan="6">Loading payments...</td></tr>';
+
+  const { data, error } = await fixoraDB
+    .from("payments")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Payments Error:", error);
+    tbody.innerHTML = `<tr><td colspan="6">Error: ${error.message}</td></tr>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6">No payment records available.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = data.map(payment => `
+    <tr>
+      <td>${payment.id}</td>
+      <td>${payment.booking_id ?? "N/A"}</td>
+      <td>${payment.amount}</td>
+      <td>${payment.payment_method || "Cash"}</td>
+      <td>${payment.payment_status || "Pending"}</td>
+      <td>${new Date(payment.created_at).toLocaleDateString()}</td>
+    </tr>
+  `).join("");
+}
 async function deleteAdminReview(reviewId) {
   if (!confirm("Are you sure you want to delete this review?")) return;
 
@@ -532,7 +563,7 @@ loadProfessionalPerformance();
 loadDashboardStats();
 loadBookings();
 loadAdminReviews();
-
+loadAdminPayments();
 </script>
 </body>
 </html>
