@@ -346,18 +346,28 @@ async function adminLogin() {
 }
 
 async function updateBookingStatus(id, newStatus) {
-  const { error } = await fixoraDB
+  const { data, error } = await fixoraDB
     .from("bookings")
     .update({ status: newStatus })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id, status")
+    .maybeSingle();
 
   if (error) {
     alert("Status update failed: " + error.message);
+    console.error("Booking Update Error:", error);
     return;
   }
 
-  alert("Booking status updated successfully!");
-  loadBookings();
+  if (!data) {
+    alert("Booking was not updated. Admin permission needs checking.");
+    return;
+  }
+
+  alert("Booking status updated successfully: " + data.status);
+
+  await loadBookings();
+  await loadDashboardStats();
 }
 async function loadDashboardStats() {
   const { count: customers, error: customerError } = await fixoraDB
