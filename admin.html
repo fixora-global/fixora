@@ -366,7 +366,7 @@ async function loadAdminReviews() {
       <td>${review.comment || "No comment"}</td>
       <td>${new Date(review.created_at).toLocaleDateString()}</td>
       <td>
-        <button onclick="deleteReview(${review.id})">Delete</button>
+        <button onclick="deleteAdminReview(${review.id})">Delete</button>
       </td>
     </tr>
   `).join("");
