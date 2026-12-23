@@ -35,7 +35,35 @@ th{color:#64748b}
 .main{margin:0;padding:18px}
 .cards{grid-template-columns:repeat(2,1fr)}
 }
-@media(max-width:480px){.cards{grid-template-columns:1fr}.top{align-items:flex-start;gap:12px;flex-direction:column}}
+@media (max-width:480px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .top {
+    align-items: flex-start;
+    gap: 12px;
+    flex-direction: column;
+  }
+
+  .section {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .section table {
+    min-width: 650px;
+  }
+
+  #professional-performance > div {
+    gap: 10px !important;
+  }
+
+  #professional-performance > div > div {
+    min-width: 0 !important;
+    flex: 1 1 130px;
+  }
+}
 </style>
 </head>
 <body>
