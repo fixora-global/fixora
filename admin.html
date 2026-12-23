@@ -662,19 +662,33 @@ async function toggleAdminService(serviceId, newStatus) {
   loadAdminServices();
 }
 async function updatePaymentStatus(bookingId, newStatus) {
-  if (!confirm("Change payment status to " + newStatus + "?")) return;
+  if (newStatus !== "paid") {
+    alert("Invalid payment status change.");
+    return;
+  }
 
-  const { error } = await fixoraDB
+  if (!confirm("Mark booking #" + bookingId + " as paid?")) return;
+
+  const { data, error } = await fixoraDB
     .from("bookings")
-    .update({ payment_status: newStatus })
-    .eq("id", bookingId);
+    .update({ payment_status: "paid" })
+    .eq("id", bookingId)
+    .eq("payment_status", "unpaid")
+    .select("id, payment_status")
+    .maybeSingle();
 
   if (error) {
     alert("Payment update failed: " + error.message);
     return;
   }
 
-  alert("Payment status updated successfully!");
+  if (!data) {
+    alert("Payment status was not changed. It may already be paid or admin permission is missing.");
+    await loadAdminPayments();
+    return;
+  }
+
+  alert("Booking #" + data.id + " marked as paid.");
   await loadAdminPayments();
 }
 async function deleteAdminReview(reviewId) {
