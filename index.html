@@ -288,32 +288,28 @@ async function loadBookingOptions() {
   }
 
   // Load verified professionals with their names and skills
-  const { data: professionals, error: professionalError } = await fixoraDB
-    .from("professionals")
-    .select("id, skills, experience_years, hourly_rate, profiles(full_name)")
-    .eq("is_verified", true)
-    .order("id", { ascending: true });
+ const { data: professionals, error: professionalError } = await fixoraDB
+  .from("public_verified_professionals")
+  .select("id, full_name, skills, experience_years, hourly_rate")
+  .order("id", { ascending: true });
 
-  if (professionalError) {
-    professionalSelect.innerHTML = '<option value="">Professionals unavailable</option>';
-    console.error("Professionals Error:", professionalError);
-    return;
-  }
+if (professionalError) {
+  professionalSelect.innerHTML = '<option value="">Professionals unavailable</option>';
+  console.error("Professionals Error:", professionalError);
+  return;
+}
 
-  if (!professionals || professionals.length === 0) {
-    professionalSelect.innerHTML = '<option value="">No verified professionals available</option>';
-    return;
-  }
+if (!professionals || professionals.length === 0) {
+  professionalSelect.innerHTML = '<option value="">No verified professionals available</option>';
+  return;
+}
 
-  professionalSelect.innerHTML = '<option value="">Select Professional</option>' +
-    professionals.map(p => `
-      <option value="${p.id}">
-        ${p.profiles?.full_name || "Professional"} — 
-        ${p.skills || "General"} — 
-        ${p.experience_years ?? 0} Years — 
-        PKR ${p.hourly_rate ?? 0}/hr
-      </option>
-    `).join("");
+professionalSelect.innerHTML = '<option value="">Select Professional</option>' +
+  professionals.map(p => `
+    <option value="${p.id}">
+      ${p.full_name} — ${p.skills} — ${p.experience_years} Years — PKR ${p.hourly_rate}/hr
+    </option>
+  `).join("");
 }
 
 loadBookingOptions();
