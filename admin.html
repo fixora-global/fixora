@@ -373,6 +373,43 @@ async function updateBookingStatus(id, newStatus) {
   await loadBookings();
   await loadDashboardStats();
 }
+async function loadBookings() {
+  const tbody = document.getElementById("recent-bookings-body");
+  if (!tbody) return;
+
+  tbody.innerHTML = '<tr><td colspan="4">Loading bookings...</td></tr>';
+
+  const { data, error } = await fixoraDB
+    .from("bookings")
+    .select("id, booking_date, status, services(service_name)")
+    .order("id", { ascending: false })
+    .limit(50);
+
+  if (error) {
+    console.error("Admin bookings error:", error);
+    tbody.innerHTML = '<tr><td colspan="4">Unable to load bookings. Check admin database permissions.</td></tr>';
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4">No bookings found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = data.map(booking => {
+    const date = booking.booking_date
+      ? new Date(booking.booking_date).toLocaleDateString()
+      : "N/A";
+    const status = String(booking.status || "pending");
+    return `<tr>
+      <td>${Number(booking.id)}</td>
+      <td>${String(booking.services?.service_name || "N/A").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]))}</td>
+      <td>${date}</td>
+      <td>${status.replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]))}</td>
+    </tr>`;
+  }).join("");
+}
+
 async function loadDashboardStats() {
   const { count: customers, error: customerError } = await fixoraDB
     .from("profiles")
@@ -469,6 +506,7 @@ async function loadAdminReviews() {
 
   tbody.innerHTML = data.map(review => `
     <tr>
+      <td>${review.id ?? "N/A"}</td>
       <td>${review.professional_name || "N/A"}</td>
       <td>${review.service_name || "N/A"}</td>
       <td>${review.rating || 0}</td>
@@ -748,6 +786,9 @@ async function verifyProfessional(id) {
   }
 
   alert("Professional verified successfully!");
+  await loadProfessionalApplications();
+  await loadProfessionalPerformance();
+  await loadDashboardStats();
 }
 async function loadAdminCustomers() {
   const tbody = document.getElementById("admin-customers-body");
