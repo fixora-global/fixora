@@ -418,7 +418,7 @@ async function loadMyBookings() {
       <p>Date: ${new Date(b.booking_date).toLocaleString()}</p>
       <p>Status: <strong>${b.status}</strong></p>
       <p>Payment Method: ${b.payment_method || "Not set"}</p>
-      <p>Payment Status: <strong>${b.payment_status || "unpaid"}</strong></p>
+     <p>Payment Status: <strong style="color:${b.payment_status === 'paid' ? 'green' : 'orange'}">${(b.payment_status || "unpaid").toUpperCase()}</strong></p>
     </div>
   `).join("");
 }
