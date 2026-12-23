@@ -112,6 +112,12 @@ const fixoraDB = window.supabase.createClient(
   FIXORA_SUPABASE_URL,
   FIXORA_SUPABASE_KEY
 );
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
   document.getElementById("professional-form").addEventListener("submit", async function(e) {
   e.preventDefault();
 
@@ -236,15 +242,15 @@ const { data: ratingData } = await fixoraDB
 
   list.innerHTML = data.map(pro => `
     <div style="background:white;padding:20px;margin:15px 0;border-radius:10px;">
-      <h3>${pro.full_name || "FIXORA Professional"}</h3>
+      <h3>${escapeHTML(pro.full_name || "FIXORA Professional")}</h3>
       <p style="color:#f59e0b;font-weight:bold;">
   ⭐ ${ratingData?.find(r => r.professional_id === pro.id)?.average_rating ?? "No rating"} / 5
   (${ratingData?.find(r => r.professional_id === pro.id)?.total_reviews ?? 0} Reviews)
 </p>
-      <p>Skills: ${pro.skills || "Not specified"}</p>
+      <p>Skills: ${escapeHTML(pro.skills || "Not specified")}</p>
       <p>Experience: ${pro.experience_years ?? 0} years</p>
       <p>Hourly Rate: PKR ${pro.hourly_rate ?? "Not specified"}</p>
-      <p>${pro.bio || ""}</p>
+      <p>${escapeHTML(pro.bio || "")}</p>
       <button
   onclick="viewProfessionalProfile(${pro.id})"
   style="padding:10px 18px;background:#172554;color:white;border:0;border-radius:6px;cursor:pointer;">
@@ -382,10 +388,10 @@ async async function loadMyBookings() {
   list.innerHTML = data.map(b => `
     <div style="background:white;padding:20px;margin:15px 0;border-radius:10px;">
       <h3>Booking #${b.id}</h3>
-      <p>Service: ${b.services?.service_name || "N/A"}</p>
-      <p>Professional: ${b.professionals?.profiles?.full_name || "N/A"}</p>
+      <p>Service: ${escapeHTML(b.services?.service_name || "N/A")}</p>
+      <p>Professional: ${escapeHTML(b.professionals?.profiles?.full_name || "N/A")}</p>
       <p>Date: ${new Date(b.booking_date).toLocaleString()}</p>
-      <p>Status: <strong>${b.status}</strong></p>
+      <p>Status: <strong>${escapeHTML(b.status)}</strong></p>
       <p>Payment Method: ${b.payment_method || "Cash"}</p>
       <p>Payment Status: <strong>${b.payment_status || "unpaid"}</strong></p>
     </div>
@@ -494,11 +500,11 @@ async async function loadMyBookings() {
   list.innerHTML = data.map(b => `
     <div style="background:white;padding:20px;margin:15px 0;border-radius:10px;">
       <h3>Booking #${b.id}</h3>
-      <p>Service: ${b.services?.service_name || "N/A"}</p>
-      <p>Professional: ${b.professionals?.profiles?.full_name || "N/A"}</p>
+      <p>Service: ${escapeHTML(b.services?.service_name || "N/A")}</p>
+      <p>Professional: ${escapeHTML(b.professionals?.profiles?.full_name || "N/A")}</p>
       <p>Date: ${new Date(b.booking_date).toLocaleString()}</p>
-      <p>Status: <strong>${b.status}</strong></p>
-      <p>Payment Method: ${b.payment_method || "Not set"}</p>
+      <p>Status: <strong>${escapeHTML(b.status)}</strong></p>
+      <p>Payment Method: ${escapeHTML(b.payment_method || "Not set")}</p>
      <p>Payment Status: <strong style="color:${b.payment_status === 'paid' ? 'green' : 'orange'}">${(b.payment_status || "unpaid").toUpperCase()}</strong></p>
     </div>
   `).join("");
@@ -662,10 +668,10 @@ async function loadProfessionalBookings() {
   list.innerHTML = data.map(b => `
     <div style="background:white;padding:20px;margin:15px 0;border-radius:10px;">
       <h3>Booking #${b.id}</h3>
-      <p>Service: ${b.services?.service_name || "N/A"}</p>
+      <p>Service: ${escapeHTML(b.services?.service_name || "N/A")}</p>
       <p>Date: ${new Date(b.booking_date).toLocaleString()}</p>
-      <p>Address: ${b.address || "N/A"}</p>
-      <p>Status: <strong>${b.status}</strong></p>
+      <p>Address: ${escapeHTML(b.address || "N/A")}</p>
+      <p>Status: <strong>${escapeHTML(b.status)}</strong></p>
       ${b.status === "accepted" ? `
         <button onclick="updateProfessionalBooking(${b.id}, 'completed')">
           Mark Completed
@@ -929,12 +935,12 @@ async function loadPublicReviews() {
 
   list.innerHTML = data.map(review => `
     <div style="background:white;padding:22px;margin:15px 0;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06);">
-      <h3>${review.professional_name || "Professional"}</h3>
-      <p style="color:#64748b;">${review.service_name || "Service"}</p>
+      <h3>${escapeHTML(review.professional_name || "Professional")}</h3>
+      <p style="color:#64748b;">${escapeHTML(review.service_name || "Service")}</p>
       <p style="color:#f59e0b;font-size:22px;">
         ${"★".repeat(Number(review.rating))}${"☆".repeat(5 - Number(review.rating))}
       </p>
-      <p>${review.comment || ""}</p>
+      <p>${escapeHTML(review.comment || "")}</p>
       <small style="color:#64748b;">
         ${new Date(review.created_at).toLocaleDateString()}
       </small>
