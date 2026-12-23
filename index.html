@@ -682,18 +682,31 @@ async function loadProfessionalBookings() {
 }
 
 async function updateProfessionalBooking(id, newStatus) {
-  const { error } = await fixoraDB
+  if (newStatus !== "completed") {
+    alert("Invalid booking status change.");
+    return;
+  }
+
+  const { data, error } = await fixoraDB
     .from("bookings")
-    .update({ status: newStatus })
-    .eq("id", id);
+    .update({ status: "completed" })
+    .eq("id", id)
+    .eq("status", "accepted")
+    .select("id, status")
+    .maybeSingle();
 
   if (error) {
     alert("Update failed: " + error.message);
     return;
   }
 
-  alert("Booking status updated successfully!");
-  loadProfessionalBookings();
+  if (!data) {
+    alert("Booking was not updated. It may no longer be accepted or permission is missing.");
+    return;
+  }
+
+  alert("Booking marked as completed.");
+  await loadProfessionalBookings();
 }
 </script>
  <section id="customer-reviews" style="padding:40px 20px;background:#f4f6fa;">
