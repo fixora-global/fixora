@@ -759,7 +759,40 @@ async function verifyProfessional(id) {
 
   alert("Professional verified successfully!");
 }
+async function loadAdminCustomers() {
+  const tbody = document.getElementById("admin-customers-body");
 
+  tbody.innerHTML = '<tr><td colspan="5">Loading customers...</td></tr>';
+
+  const { data, error } = await fixoraDB
+    .from("profiles")
+    .select("id, full_name, phone, location, created_at")
+    .eq("role", "customer")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Customers Error:", error);
+    tbody.innerHTML = `<tr><td colspan="5">Error: ${error.message}</td></tr>`;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5">No customers found.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = data.map(customer => `
+    <tr>
+      <td>${customer.id}</td>
+      <td>${customer.full_name || "N/A"}</td>
+      <td>${customer.phone || "N/A"}</td>
+      <td>${customer.location || "N/A"}</td>
+      <td>${customer.created_at
+        ? new Date(customer.created_at).toLocaleDateString()
+        : "N/A"}</td>
+    </tr>
+  `).join("");
+}
 loadProfessionalApplications();
 loadProfessionalPerformance();
 loadDashboardStats();
