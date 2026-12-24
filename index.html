@@ -473,7 +473,7 @@ async function loadMyBookings() {
       payment_method,
       payment_status,
       services(service_name),
-      professionals(skills, profiles(full_name))
+      professionals(id, skills, profiles(full_name))
     `)
     .eq("customer_id", profile.id)
     .order("id", { ascending: false });
@@ -496,10 +496,26 @@ async function loadMyBookings() {
       <p>Professional: ${escapeHTML(b.professionals?.profiles?.full_name || "N/A")}</p>
       <p>Date: ${new Date(b.booking_date).toLocaleString()}</p>
       <p>Status: <strong>${escapeHTML(b.status)}</strong></p>
-      <p>Payment Method: ${b.payment_method || "Cash"}</p>
-      <p>Payment Status: <strong>${b.payment_status || "unpaid"}</strong></p>
+      <p>Payment Method: ${escapeHTML(b.payment_method || "Cash")}</p>
+      <p>Payment Status: <strong>${escapeHTML(b.payment_status || "unpaid")}</strong></p>
     </div>
   `).join("");
+
+  const uniqueProfessionals = new Map();
+  data.forEach(booking => {
+    const pro = booking.professionals;
+    if (pro && pro.id) uniqueProfessionals.set(String(pro.id), pro);
+  });
+  const proList = document.getElementById("my-professionals-list");
+  if (proList) {
+    const pros = Array.from(uniqueProfessionals.values());
+    proList.innerHTML = pros.length ? pros.map(pro => `
+      <div style="background:white;padding:18px;margin:12px 0;border-radius:12px;">
+        <h3>${escapeHTML(pro.profiles?.full_name || "FIXORA Professional")}</h3>
+        <p>Skills: ${escapeHTML(pro.skills || "Not provided")}</p>
+      </div>
+    `).join("") : "No professionals are linked to your bookings yet.";
+  }
 }
 
 loadBookingOptions();
@@ -551,7 +567,11 @@ loadBookingOptions();
   <div id="my-bookings-list" style="max-width:900px;margin:25px auto;">
     Please login to view your bookings.
   </div>
-
+  <h2 style="text-align:center;margin-top:35px;">My Professionals</h2>
+  <p style="text-align:center;">Professionals connected to your previous and current bookings.</p>
+  <div id="my-professionals-list" style="max-width:900px;margin:20px auto;">
+    Your connected professionals will appear here after your first booking.
+  </div>
   <button type="button" onclick="loadMyBookings()">
     Refresh Bookings
   </button>
@@ -696,6 +716,9 @@ logoutButton.addEventListener("click", async () => {
     ? error.message
     : "You have logged out.";
   logoutButton.style.display = "none";
+  const choice = document.getElementById("customer-auth-choice");
+  if (choice) choice.style.display = "block";
+  if (typeof showCustomerAuth === "function") showCustomerAuth("login");
 });
 </script>
  <script>
@@ -1126,9 +1149,27 @@ loadPublicReviews();
     const loginTitle=document.querySelector("#customer-login h3");
     if(loginTitle) loginTitle.textContent=role==="professional"?"Professional Login":"Login";
     const logout=document.getElementById("customer-logout");
-    if(logout) logout.style.display="block";
-    if(role==="professional" && typeof loadProfessionalBookings==="function") loadProfessionalBookings();
-    if(role==="customer" && typeof loadMyBookings==="function") loadMyBookings();
+    if(role==="professional" && typeof loadProfessionalBookings==="function") {
+      if(logout) logout.style.display="block";
+      loadProfessionalBookings();
+    }
+    if(role==="customer") {
+      fixoraDB.auth.getUser().then(({data:{user}})=>{
+        const choice=document.getElementById("customer-auth-choice");
+        const signup=document.getElementById("customer-signup");
+        const login=document.getElementById("customer-login");
+        if(user) {
+          if(choice) choice.style.display="none";
+          if(signup) signup.style.display="none";
+          if(login) login.style.display="none";
+          if(logout) logout.style.display="block";
+          if(typeof loadMyBookings==="function") loadMyBookings();
+        } else {
+          if(logout) logout.style.display="none";
+          if(typeof showCustomerAuth==="function") showCustomerAuth("login");
+        }
+      });
+    }
   }
   function returnToChooser(){
     body.classList.remove("fixora-ready");
