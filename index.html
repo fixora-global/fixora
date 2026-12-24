@@ -507,23 +507,28 @@ loadBookingOptions();
  <section id="customer-account" style="padding:40px 20px;background:#f4f6fa;">
   <h2 style="text-align:center;">Customer Account</h2>
 
-  <form id="customer-signup" style="max-width:450px;margin:auto;">
-    <h3>Create Account</h3>
-    <input id="customer-name" type="text" placeholder="Full Name" required>
-    <input id="customer-email" type="email" placeholder="Email Address" required>
-    <input id="customer-phone" type="tel" placeholder="Phone Number" required>
-    <input id="customer-location" type="text" placeholder="Your City / Area" required>
-    <input id="customer-password" type="password" placeholder="Password (minimum 6 characters)" required>
+  <div id="customer-auth-choice" style="max-width:450px;margin:0 auto 18px;text-align:center;">
+    <p>FIXORA پر پہلی مرتبہ ہیں؟ ایک بار اکاؤنٹ بنائیں۔ پہلے سے اکاؤنٹ ہے؟ Login کریں۔</p>
+    <button type="button" id="customer-show-login">Login</button>
+    <button type="button" id="customer-show-signup">Create Account</button>
+  </div>
+  <form id="customer-signup" autocomplete="on" style="display:none;max-width:450px;margin:auto;">
+    <h3>Create Customer Account</h3>
+    <input id="customer-name" name="name" type="text" placeholder="Full Name" autocomplete="name" required>
+    <input id="customer-email" name="email" type="email" placeholder="Email Address" autocomplete="email" required>
+    <input id="customer-phone" name="tel" type="tel" placeholder="Phone Number" autocomplete="tel" required>
+    <input id="customer-location" name="address-level2" type="text" placeholder="Your City / Area" autocomplete="address-level2" required>
+    <input id="customer-password" name="new-password" type="password" placeholder="Create Password" autocomplete="new-password" minlength="6" required>
     <button type="submit">Create Account</button>
+    <button type="button" id="customer-back-login">Already have an account? Login</button>
   </form>
-
-  <form id="customer-login" style="max-width:450px;margin:30px auto;">
-    <h3>Login</h3>
-    <input id="login-email" type="email" placeholder="Email Address" required>
-    <input id="login-password" type="password" placeholder="Password" required>
+  <form id="customer-login" autocomplete="on" style="display:none;max-width:450px;margin:20px auto;">
+    <h3>Customer Login</h3>
+    <input id="login-email" name="username" type="email" placeholder="Email Address" autocomplete="username" required>
+    <input id="login-password" name="password" type="password" placeholder="Password" autocomplete="current-password" required>
     <button type="submit">Login</button>
+    <button type="button" id="customer-back-signup">Create a new account</button>
   </form>
-
   <p id="account-message" style="text-align:center;"></p>
   <button id="customer-logout" type="button" style="display:none;">Logout</button>
 </section>
@@ -619,6 +624,17 @@ const signupForm = document.getElementById("customer-signup");
 const loginForm = document.getElementById("customer-login");
 const accountMessage = document.getElementById("account-message");
 const logoutButton = document.getElementById("customer-logout");
+const authChoice = document.getElementById("customer-auth-choice");
+function showCustomerAuth(mode) {
+  signupForm.style.display = mode === "signup" ? "block" : "none";
+  loginForm.style.display = mode === "login" ? "block" : "none";
+  authChoice.style.display = "block";
+  accountMessage.textContent = "";
+}
+document.getElementById("customer-show-login").addEventListener("click", () => showCustomerAuth("login"));
+document.getElementById("customer-show-signup").addEventListener("click", () => showCustomerAuth("signup"));
+document.getElementById("customer-back-login").addEventListener("click", () => showCustomerAuth("login"));
+document.getElementById("customer-back-signup").addEventListener("click", () => showCustomerAuth("signup"));
 
 signupForm.addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -644,8 +660,11 @@ signupForm.addEventListener("submit", async (e) => {
 
   accountMessage.textContent = error
     ? error.message
-    : "Account created! Please check your email for confirmation.";
-
+    : "Account created. If email confirmation is enabled, confirm your email, then Login.";
+  if (!error) {
+    signupForm.reset();
+    showCustomerAuth("login");
+  }
 });
 
 loginForm.addEventListener("submit", async (e) => {
@@ -661,9 +680,14 @@ loginForm.addEventListener("submit", async (e) => {
 
   accountMessage.textContent = error
     ? error.message
-    : "Login successful! You can now book a service.";
-
-  if (!error) logoutButton.style.display = "block";
+    : "Login successful. Opening your FIXORA account...";
+  if (!error) {
+    loginForm.reset();
+    signupForm.style.display = "none";
+    loginForm.style.display = "none";
+    authChoice.style.display = "none";
+    logoutButton.style.display = "block";
+  }
 });
 
 logoutButton.addEventListener("click", async () => {
