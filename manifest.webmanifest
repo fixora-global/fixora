@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "FIXORA - Home Services",
+  "short_name": "FIXORA",
+  "description": "Book trusted home service professionals with transparent pricing.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f7f8fa",
+  "theme_color": "#142b43",
+  "categories": ["lifestyle", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/fixora.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
