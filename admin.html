@@ -72,6 +72,14 @@ th{color:#64748b}
 </style>
 </head>
 <body>
+<div id="admin-login" style="display:block !important; position:relative; z-index:10; padding:30px; max-width:400px; margin:50px auto; background:white; border-radius:12px; box-shadow:0 8px 28px rgba(0,0,0,.12);">
+  <h2>FIXORA Admin Login</h2>
+  <input id="admin-email" type="email" placeholder="Admin Email" style="width:100%;padding:12px;margin:8px 0;">
+  <input id="admin-password" type="password" placeholder="Password" style="width:100%;padding:12px;margin:8px 0;">
+  <button onclick="adminLogin()">Login</button>
+  <p id="login-message"></p>
+</div>
+
 <aside class="sidebar">
 <div class="logo">FIX<span>ORA</span></div>
 <nav class="menu">
@@ -301,13 +309,6 @@ function escapeHTML(value) {
 }
 
 </script>
- <div id="admin-login" style="display:block; padding:30px; max-width:400px; margin:50px auto; background:white; border-radius:12px;">
-  <h2>FIXORA Admin Login</h2>
-  <input id="admin-email" type="email" placeholder="Admin Email" style="width:100%;padding:12px;margin:8px 0;">
-  <input id="admin-password" type="password" placeholder="Password" style="width:100%;padding:12px;margin:8px 0;">
-  <button onclick="adminLogin()">Login</button>
-  <p id="login-message"></p>
-</div>
 <script>
  
 function showAdminDashboard() {
