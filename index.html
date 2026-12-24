@@ -1167,6 +1167,10 @@ loadPublicReviews();
         } else {
           if(logout) logout.style.display="none";
           if(typeof showCustomerAuth==="function") showCustomerAuth("login");
+          // Send a signed-out customer directly to the login panel instead of leaving them at the homepage.
+          requestAnimationFrame(()=>{
+            document.getElementById("customer-account")?.scrollIntoView({behavior:"smooth",block:"start"});
+          });
         }
       });
     }
