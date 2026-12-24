@@ -86,9 +86,58 @@ input,select,textarea{border-radius:10px}
  footer{padding:25px 18px}
 }
 
+
+/* FIXORA role-based app entry */
+body:not(.fixora-ready) > header,
+body:not(.fixora-ready) > .hero,
+body:not(.fixora-ready) > section,
+body:not(.fixora-ready) > footer,
+body:not(.fixora-ready) > nav,
+body:not(.fixora-ready) > script {display:none!important}
+body.fixora-ready #fixora-role-gateway{display:none!important}
+body[data-fixora-role="customer"] #professional-register,
+body[data-fixora-role="customer"] #professional-dashboard{display:none!important}
+body[data-fixora-role="professional"] #services,
+body[data-fixora-role="professional"] #pricing,
+body[data-fixora-role="professional"] #verified-professionals,
+body[data-fixora-role="professional"] #book,
+body[data-fixora-role="professional"] #customer-dashboard,
+body[data-fixora-role="professional"] #customer-reviews,
+body[data-fixora-role="professional"] #public-reviews{display:none!important}
+body[data-fixora-role="professional"] #customer-signup{display:none!important}
+body[data-fixora-role="professional"] #customer-account h2{font-size:0}
+body[data-fixora-role="professional"] #customer-account h2:after{content:"Professional Login";font-size:23px}
+body[data-fixora-role="professional"] #customer-account #customer-login{margin-top:15px!important}
+#fixora-role-switch{display:block;margin:18px auto 0;background:transparent;border:0;color:#64748b;text-decoration:underline;font-size:13px;cursor:pointer}
+@media(max-width:700px){
+ #fixora-role-gateway>div{padding:25px 19px!important}
+ body[data-fixora-role="professional"] #fixora-bottom-nav{display:none!important}
+ body[data-fixora-role="customer"] #fixora-bottom-nav a:nth-child(4){display:flex}
+}
+
 </style>
 </head>
 <body>
+
+<div id="fixora-role-gateway" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px 18px;background:linear-gradient(145deg,#10263d,#244966);">
+  <div style="width:100%;max-width:440px;background:#fff;border-radius:24px;padding:30px 24px;box-shadow:0 22px 60px rgba(0,0,0,.22);">
+    <div style="text-align:center;margin-bottom:28px;">
+      <div style="font-size:30px;font-weight:900;letter-spacing:3px;color:#142b43;">FIXORA</div>
+      <p style="color:#718096;margin-top:8px;font-size:14px;">Your Home. Fixed Right.</p>
+      <h2 style="font-size:22px;color:#172033;margin-top:28px;">How would you like to continue?</h2>
+      <p style="color:#718096;margin-top:8px;font-size:13px;">Choose the account type that matches how you will use FIXORA.</p>
+    </div>
+    <button type="button" id="fixora-choose-customer" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:18px;margin:10px 0;background:#f3f7fb;border:1px solid #dce6f0;border-radius:15px;color:#142b43;cursor:pointer;">
+      <span style="font-size:27px;">🏠</span><span><strong style="display:block;font-size:16px;">Continue as Customer</strong><small style="display:block;color:#718096;margin-top:5px;">Find services and book trusted professionals</small></span>
+    </button>
+    <button type="button" id="fixora-choose-professional" style="width:100%;display:flex;align-items:center;gap:14px;text-align:left;padding:18px;margin:10px 0;background:#f3f7fb;border:1px solid #dce6f0;border-radius:15px;color:#142b43;cursor:pointer;">
+      <span style="font-size:27px;">🧰</span><span><strong style="display:block;font-size:16px;">Continue as Professional</strong><small style="display:block;color:#718096;margin-top:5px;">Manage your services and customer bookings</small></span>
+    </button>
+    <p id="fixora-gateway-message" role="status" style="text-align:center;color:#b45309;font-size:13px;margin-top:16px;"></p>
+    <p style="text-align:center;color:#94a3b8;font-size:11px;margin-top:18px;">Admin access is separate.</p>
+  </div>
+</div>
+
 
 <header>
 <div class="logo">FIXORA.</div>
@@ -1025,6 +1074,112 @@ loadPublicReviews();
   <a href="#customer-dashboard"><span>▤</span><span>Bookings</span></a>
   <a href="#customer-account"><span>◉</span><span>Account</span></a>
 </nav>
+
+
+<script>
+(function(){
+  const body=document.body;
+  const gatewayMessage=document.getElementById("fixora-gateway-message");
+  const customerSections=["services","pricing","verified-professionals","book","customer-account","customer-dashboard","customer-reviews","public-reviews"];
+  const professionalSections=["professional-register","professional-dashboard","customer-account"];
+  function showRole(role){
+    if(role!=="customer" && role!=="professional") return;
+    body.dataset.fixoraRole=role;
+    body.classList.add("fixora-ready");
+    const headerNav=document.querySelector("header nav");
+    if(headerNav) headerNav.style.display=role==="customer"?"":"none";
+    const hero=document.querySelector(".hero");
+    if(hero) hero.style.display=role==="customer"?"":"none";
+    document.querySelectorAll("body > section").forEach(section=>{
+      if(!section.id && section.querySelector("h2")?.textContent.includes("Service Professionals")){
+        section.style.display=role==="professional"?"":"none";
+      }
+    });
+    const nav=document.getElementById("fixora-bottom-nav");
+    if(nav) nav.style.display=role==="customer"?"":"none";
+    const accountTitle=document.querySelector("#customer-account h2");
+    if(accountTitle && role==="customer") accountTitle.textContent="Customer Account";
+    const loginTitle=document.querySelector("#customer-login h3");
+    if(loginTitle) loginTitle.textContent=role==="professional"?"Professional Login":"Login";
+    const logout=document.getElementById("customer-logout");
+    if(logout) logout.style.display="block";
+    if(role==="professional" && typeof loadProfessionalBookings==="function") loadProfessionalBookings();
+    if(role==="customer" && typeof loadMyBookings==="function") loadMyBookings();
+  }
+  function returnToChooser(){
+    body.classList.remove("fixora-ready");
+    delete body.dataset.fixoraRole;
+    body.querySelectorAll("body > section").forEach(section=>section.style.display="");
+    const nav=document.getElementById("fixora-bottom-nav");
+    if(nav) nav.style.display="";
+    const headerNav=document.querySelector("header nav");
+    if(headerNav) headerNav.style.display="";
+    const hero=document.querySelector(".hero");
+    if(hero) hero.style.display="";
+    const title=document.querySelector("#customer-account h2");
+    if(title) title.textContent="Customer Account";
+    const loginTitle=document.querySelector("#customer-login h3");
+    if(loginTitle) loginTitle.textContent="Login";
+    const signup=document.getElementById("customer-signup");
+    if(signup) signup.style.display="";
+    const logout=document.getElementById("customer-logout");
+    if(logout) logout.style.display="none";
+  }
+  document.getElementById("fixora-choose-customer").addEventListener("click",()=>showRole("customer"));
+  document.getElementById("fixora-choose-professional").addEventListener("click",()=>showRole("professional"));
+  // A role selection is only a navigation choice. The signed-in profile role is checked separately.
+  window.addEventListener("load",async()=>{
+    const {data:{session}}=await fixoraDB.auth.getSession();
+    if(session?.user){
+      const {data:profile,error}=await fixoraDB.from("profiles").select("role").eq("auth_user_id",session.user.id).maybeSingle();
+      if(error || !profile || !["customer","professional"].includes(profile.role)){
+        gatewayMessage.textContent="Your account role could not be verified. Please contact FIXORA support.";
+        await fixoraDB.auth.signOut();
+        return;
+      }
+      showRole(profile.role);
+    }
+  });
+  fixoraDB.auth.onAuthStateChange(async(event,session)=>{
+    if(event!=="SIGNED_IN" || !session?.user) return;
+    setTimeout(async()=>{
+      const {data:profile,error}=await fixoraDB.from("profiles").select("role").eq("auth_user_id",session.user.id).maybeSingle();
+      if(error || !profile || !["customer","professional"].includes(profile.role)){
+        gatewayMessage.textContent="Account role verification failed. Please contact support.";
+        await fixoraDB.auth.signOut();
+        return;
+      }
+      const chosen=body.dataset.fixoraRole;
+      if(chosen && chosen!==profile.role){
+        gatewayMessage.textContent="This account is registered as "+profile.role+". Please choose the matching account type.";
+        await fixoraDB.auth.signOut();
+        returnToChooser();
+        return;
+      }
+      showRole(profile.role);
+    },350);
+  });
+  const logout=document.getElementById("customer-logout");
+  if(logout){
+    logout.addEventListener("click",()=>{
+      setTimeout(returnToChooser,250);
+    });
+  }
+  const switchButton=document.createElement("button");
+  switchButton.type="button";
+  switchButton.id="fixora-role-switch";
+  switchButton.textContent="Back to account type selection";
+  switchButton.addEventListener("click",async()=>{
+    const {data:{user}}=await fixoraDB.auth.getUser();
+    if(user){
+      gatewayMessage.textContent="Please log out before switching account type.";
+      return;
+    }
+    returnToChooser();
+  });
+  document.getElementById("customer-account").appendChild(switchButton);
+})();
+</script>
 
 <script>
 if ("serviceWorker" in navigator) {
