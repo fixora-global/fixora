@@ -3,6 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#142b43">
+<meta name="description" content="FIXORA connects customers with trusted home service professionals.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/fixora.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>FIXORA | Admin Dashboard</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -865,6 +871,14 @@ async function loadAdminCustomers() {
   `).join("");
 }
 
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.error("FIXORA offline support could not be enabled:", error));
+  });
+}
 </script>
 </body>
 </html>
