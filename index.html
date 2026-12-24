@@ -37,6 +37,55 @@ footer{background:#142b43;color:white;padding:30px 8%;text-align:center}
 nav a{margin-left:9px;font-size:12px}
 header{padding:18px 5%}
 }
+
+/* FIXORA app-style responsive interface */
+body{min-height:100vh;background:#f3f6fa}
+header{position:sticky;top:0;z-index:100;padding:16px max(5%,calc((100% - 1120px)/2));box-shadow:0 2px 14px rgba(20,43,67,.07)}
+header .logo{font-size:25px}
+.hero{padding:58px max(6%,calc((100% - 1120px)/2));border-radius:0 0 26px 26px;background:linear-gradient(135deg,#142b43 0%,#203f5d 100%)}
+.hero h1{font-size:clamp(32px,5vw,48px)}
+section{max-width:1120px;margin:0 auto;padding:46px 5%}
+section h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.4px}
+.grid{gap:16px}
+.card{border-radius:16px;box-shadow:0 5px 18px rgba(20,43,67,.045)}
+form{border:1px solid #e8edf3;border-radius:16px;box-shadow:0 5px 20px rgba(20,43,67,.045)}
+input,select,textarea{border-radius:10px}
+.btn,button{border-radius:10px}
+#fixora-bottom-nav{display:none}
+@media(max-width:700px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom));background:#f5f7fb}
+ header{position:sticky;top:0;padding:13px 18px;min-height:60px}
+ header nav{display:none}
+ .hero{padding:38px 22px 42px;border-radius:0 0 22px 22px}
+ .hero h1{font-size:32px;line-height:1.18}
+ .hero p{font-size:14px;margin:13px 0 18px}
+ .hero .btn{padding:13px 18px}
+ section{padding:30px 18px;scroll-margin-top:72px}
+ section h2{font-size:23px;margin-bottom:9px}
+ .sub{font-size:13px;margin-bottom:18px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .card{padding:16px 13px;border-radius:14px}
+ .card h3{font-size:15px;margin:9px 0 7px}
+ .card p{font-size:12px;line-height:1.5}
+ .icon{font-size:25px}
+ form{padding:17px!important;border-radius:15px}
+ input,select,textarea{padding:13px;font-size:14px}
+ #fixora-bottom-nav{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+  position:fixed;left:0;right:0;bottom:0;z-index:999;
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+  background:rgba(255,255,255,.97);backdrop-filter:blur(14px);
+  border-top:1px solid #e6ebf1;box-shadow:0 -5px 20px rgba(20,43,67,.08)
+ }
+ #fixora-bottom-nav a{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:48px;text-decoration:none;color:#718096;font-size:10px;font-weight:700
+ }
+ #fixora-bottom-nav a span:first-child{font-size:20px;line-height:1.1}
+ #fixora-bottom-nav a:active{color:#142b43}
+ footer{padding:25px 18px}
+}
+
 </style>
 </head>
 <body>
@@ -969,6 +1018,14 @@ async function loadPublicReviews() {
 
 loadPublicReviews();
 </script>
+
+<nav id="fixora-bottom-nav" aria-label="Main app navigation">
+  <a href="#"><span>⌂</span><span>Home</span></a>
+  <a href="#services"><span>▦</span><span>Services</span></a>
+  <a href="#customer-dashboard"><span>▤</span><span>Bookings</span></a>
+  <a href="#customer-account"><span>◉</span><span>Account</span></a>
+</nav>
+
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
