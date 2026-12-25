@@ -75,6 +75,49 @@ th{color:#64748b}
 .main {
   display: none;
 }
+/* FIXORA Admin visual quality pass v1 — presentation only */
+:root{
+  --fx-admin-navy:#142b43;
+  --fx-admin-blue:#234b6b;
+  --fx-admin-gold:#d6a95c;
+  --fx-admin-ink:#172033;
+  --fx-admin-muted:#687487;
+  --fx-admin-line:#e5eaf0;
+  --fx-admin-bg:#f4f7fb;
+}
+html{scroll-behavior:smooth}
+body{background:var(--fx-admin-bg);color:var(--fx-admin-ink);-webkit-font-smoothing:antialiased}
+.sidebar{background:linear-gradient(180deg,#142b43 0%,#101e30 100%);box-shadow:5px 0 24px rgba(17,24,39,.10)}
+.logo{letter-spacing:1.5px}
+.menu a{transition:background-color .18s ease,color .18s ease,transform .18s ease}
+.menu a:hover{transform:translateX(2px)}
+.main{max-width:1600px}
+.top{gap:16px}
+.top h1{letter-spacing:-.6px;color:var(--fx-admin-navy)}
+.admin,.card,.section{border:1px solid var(--fx-admin-line);box-shadow:0 8px 26px rgba(20,43,67,.055)}
+.cards .card{border-radius:16px;transition:transform .18s ease,box-shadow .18s ease}
+.cards .card:hover{transform:translateY(-2px);box-shadow:0 13px 30px rgba(20,43,67,.09)}
+.section{border-radius:16px}
+.section h2{color:var(--fx-admin-navy);font-weight:800}
+table{min-width:100%;border-collapse:separate;border-spacing:0}
+th{background:#f7f9fc;font-weight:700;white-space:nowrap}
+td{vertical-align:middle}
+th:first-child{border-radius:8px 0 0 0}
+th:last-child{border-radius:0 8px 0 0}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,43,67,.12)}
+:focus-visible{outline:3px solid rgba(214,169,92,.85);outline-offset:3px}
+input,select,textarea{border:1px solid #d7e0e9;border-radius:10px;min-height:44px}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#557b9c;box-shadow:0 0 0 3px rgba(35,75,107,.12)}
+@media(max-width:800px){
+  .sidebar{box-shadow:0 4px 18px rgba(17,24,39,.10)}
+  .menu a{font-size:13px}
+  .main{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
@@ -882,48 +925,3 @@ if ("serviceWorker" in navigator) {
 </script>
 </body>
 </html>
-
-
-/* FIXORA Admin visual quality pass v1 — presentation only */
-:root{
-  --fx-admin-navy:#142b43;
-  --fx-admin-blue:#234b6b;
-  --fx-admin-gold:#d6a95c;
-  --fx-admin-ink:#172033;
-  --fx-admin-muted:#687487;
-  --fx-admin-line:#e5eaf0;
-  --fx-admin-bg:#f4f7fb;
-}
-html{scroll-behavior:smooth}
-body{background:var(--fx-admin-bg);color:var(--fx-admin-ink);-webkit-font-smoothing:antialiased}
-.sidebar{background:linear-gradient(180deg,#142b43 0%,#101e30 100%);box-shadow:5px 0 24px rgba(17,24,39,.10)}
-.logo{letter-spacing:1.5px}
-.menu a{transition:background-color .18s ease,color .18s ease,transform .18s ease}
-.menu a:hover{transform:translateX(2px)}
-.main{max-width:1600px}
-.top{gap:16px}
-.top h1{letter-spacing:-.6px;color:var(--fx-admin-navy)}
-.admin,.card,.section{border:1px solid var(--fx-admin-line);box-shadow:0 8px 26px rgba(20,43,67,.055)}
-.cards .card{border-radius:16px;transition:transform .18s ease,box-shadow .18s ease}
-.cards .card:hover{transform:translateY(-2px);box-shadow:0 13px 30px rgba(20,43,67,.09)}
-.section{border-radius:16px}
-.section h2{color:var(--fx-admin-navy);font-weight:800}
-table{min-width:100%;border-collapse:separate;border-spacing:0}
-th{background:#f7f9fc;font-weight:700;white-space:nowrap}
-td{vertical-align:middle}
-th:first-child{border-radius:8px 0 0 0}
-th:last-child{border-radius:0 8px 0 0}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
-button:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,43,67,.12)}
-:focus-visible{outline:3px solid rgba(214,169,92,.85);outline-offset:3px}
-input,select,textarea{border:1px solid #d7e0e9;border-radius:10px;min-height:44px}
-input:focus,select:focus,textarea:focus{outline:0;border-color:#557b9c;box-shadow:0 0 0 3px rgba(35,75,107,.12)}
-@media(max-width:800px){
-  .sidebar{box-shadow:0 4px 18px rgba(17,24,39,.10)}
-  .menu a{font-size:13px}
-  .main{padding:18px}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
